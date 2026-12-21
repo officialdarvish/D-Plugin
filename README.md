@@ -9,7 +9,7 @@
 ## ✨ Features
 
 - 🌐 Selective routing or whole-Chrome routing, with an in-place server picker.
-- 🔌 Import HTTPS subscriptions in plain text or Base64. Tested formats include VLESS and VLESS Encryption, VMess, Trojan, Shadowsocks / 2022, HTTP(S) CONNECT and SOCKS5. See the [compatibility report](TESTS-FA.md) for tested combinations and limitations.
+- 🔌 Import HTTPS subscriptions in plain text or Base64. Tested formats include VLESS and VLESS Encryption, VMess, Trojan, Shadowsocks / 2022, HTTP(S) CONNECT and SOCKS5. Not every protocol or transport combination is supported.
 - 🎨 Persian and English interfaces with Onyx Ice Blue, Terracotta Atlas and Indigo Desk.
 
 ## 🚀 Install on Windows
