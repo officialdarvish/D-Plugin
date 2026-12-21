@@ -1,11 +1,11 @@
 Xray-core v26.11.9, unmodified Windows amd64 release executable, MPL-2.0.
-License included in engine/LICENSE. Source and corresponding version:
+License included in licenses/Xray-MPL-2.0.txt (engine/LICENSE in the Portable archive). Source and corresponding version:
 https://github.com/XTLS/Xray-core/tree/v26.11.9
 https://github.com/XTLS/Xray-core/archive/refs/tags/v26.11.9.zip
 Binary archive https://github.com/XTLS/Xray-core/releases/download/v26.11.9/Xray-windows-64.zip
 SHA256 1262522266337b824f07beb8e1375786b437683b3890105469088f8e17e0a69d
 Extracted xray.exe SHA256 1ca7a2cf61ba2c5d20b21a80d405b57933939751081cb289f07bd8ddf7cc3185
-The Windows build of SelectRoute uses the Go standard library, see src/GO-LICENSE.
+The Windows build of SelectRoute uses the Go standard library, see licenses/Go-BSD-3-Clause.txt.
 
 Lora font is distributed under the SIL Open Font License 1.1.
-See SelectRoute/Lora-OFL.txt (or the matching file in the Portable extension).
+See extension/Lora-OFL.txt (SelectRoute/Lora-OFL.txt in the Portable archive).

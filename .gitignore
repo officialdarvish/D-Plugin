@@ -1,3 +1,6 @@
+dist/
+packaging/companion/engine/
+packaging/companion/README-FA.txt
 node_modules/
 lab/
 __pycache__/
@@ -5,3 +8,4 @@ __pycache__/
 *.exe
 *.zip
 com.selectroute.engine.json
+com.selectroute.engine.portable.json

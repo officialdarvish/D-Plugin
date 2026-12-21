@@ -1,0 +1,89 @@
+--- a/SelectRoute/app.js
++++ b/SelectRoute/app.js
+@@ -83,14 +83,14 @@
+ 
+ }
+ const need17=tr('برای پشتیبانی از این سرور، Setup-Portable.cmd نسخهٔ ۱.۷ را اجرا و کروم را دوباره باز کنید.','This server needs Bridge 1.7. Run Setup-Portable.cmd and restart Chrome.')
+-const issues={upgrade:need17,privacy:tr('مرورگر اجازهٔ محدودکردن پیش‌بینی شبکه و WebRTC را نداد. افزونه یا سیاست دیگری ممکن است کنترل را در اختیار داشته باشد.','Chrome could not restrict network prediction and WebRTC. Check other extensions or policies.'), 'privacy-clear':tr('مسیر Chrome قطع شد اما بازیابی بعضی تنظیمات حریم خصوصی تأیید نشد. افزونه را غیرفعال کن.','Route cleared. Privacy restoration unconfirmed. Disable the extension.'),host:tr('رابط ویندوز پیدا نشد. نصب رابط ویندوز و تطابق شناسهٔ فروشگاه را بررسی کن.','Check the Windows Bridge installation and extension ID, then retry.'),engine:tr('اجرای xray.exe ناموفق بود','Could not start xray.exe'),config:tr('هسته کانفیگ را نپذیرفت. پارامترها و نسخهٔ هسته را بررسی کن.','Engine rejected configuration. Check settings and engine version.'),unsupported:tr('این ترکیب پروتکل یا انتقال پشتیبانی نمی‌شود','Unsupported protocol or transport'),control:tr('مرورگر کنترل مسیر را نپذیرفت','Chrome denied route control'),expired:tr('سرور موجود نیست یا اشتراک منقضی شده','Server missing or subscription expired'),probe:tr('آزمون HTTPS موفق نبود. تنظیم مسیر حفظ شده است.','HTTPS test failed. Route retained.'),stopped:tr('هسته متوقف است. قطع و دوباره وصل کن.','Engine stopped. Disconnect and reconnect.'),busy:tr('درخواست قبلی هنوز تمام نشده','Previous request still running'),timeout:tr('مهلت ارتباط با هسته پایان یافت','Engine timed out'),port:tr('پورت داخلی آماده نیست','Local port unavailable')}
++const issues={upgrade:need17,privacy:tr('مرورگر اجازهٔ محدودکردن پیش‌بینی شبکه و WebRTC را نداد. افزونه یا سیاست دیگری ممکن است کنترل را در اختیار داشته باشد.','Chrome could not restrict network prediction and WebRTC. Check other extensions or policies.'), 'privacy-clear':tr('مسیر Chrome قطع شد اما بازیابی بعضی تنظیمات حریم خصوصی تأیید نشد. افزونه را غیرفعال کن.','Route cleared. Privacy restoration unconfirmed. Disable the extension.'),host:tr('رابط ویندوز پیدا نشد. Setup-Portable.cmd را از پوشهٔ استخراج‌شده اجرا کن و دوباره تست بزن.','Windows Bridge missing. Run Setup-Portable.cmd in the extracted folder and test again.'),engine:tr('اجرای xray.exe ناموفق بود','Could not start xray.exe'),config:tr('هسته کانفیگ را نپذیرفت. پارامترها و نسخهٔ هسته را بررسی کن.','Engine rejected configuration. Check settings and engine version.'),unsupported:tr('این ترکیب پروتکل یا انتقال پشتیبانی نمی‌شود','Unsupported protocol or transport'),control:tr('مرورگر کنترل مسیر را نپذیرفت','Chrome denied route control'),expired:tr('سرور موجود نیست یا اشتراک منقضی شده','Server missing or subscription expired'),probe:tr('آزمون HTTPS موفق نبود. تنظیم مسیر حفظ شده است.','HTTPS test failed. Route retained.'),stopped:tr('هسته متوقف است. قطع و دوباره وصل کن.','Engine stopped. Disconnect and reconnect.'),busy:tr('درخواست قبلی هنوز تمام نشده','Previous request still running'),timeout:tr('مهلت ارتباط با هسته پایان یافت','Engine timed out'),port:tr('پورت داخلی آماده نیست','Local port unavailable')}
+ async function call(action,args={}){
+  const r=await chrome.runtime.sendMessage({action,...args})
+  requireOK(r&&!r.error,issues[r?.error]||tr('پاسخ هسته معتبر نیست','Invalid engine response'))
+  return r
+ }
+ const method='proxy-head-keepalive'
+-const upgrade=tr('رابط ۱.۵ لازم است. رابط را به‌روز کنید.','Update the Bridge to 1.5 and reload the extension.')
++const upgrade=tr('رابط ۱.۵ لازم است. Setup-Portable.cmd نسخهٔ جدید را اجرا و افزونه را دوباره بارگذاری کنید.','Update the Bridge to 1.5 using Setup-Portable.cmd and reload the extension.')
+ function validSample(r){return r?.mode===method&&Number.isSafeInteger(r.ms)&&r.ms>0}
+ async function probe(){
+  ice.setProbe(null)
+--- a/SelectRoute/index.html
++++ b/SelectRoute/index.html
+@@ -40,7 +40,7 @@
+ <div class="switch"><button data-mode="some" data-icon="list">سایت‌های منتخب</button><button data-mode="all" data-icon="globe">کل مرورگر</button></div>
+ <div id="rulebox"><textarea id="rules" dir="ltr" aria-label="دامنه‌ها" rows="2" placeholder="example.com&#10;*.example.org" spellcheck="false"></textarea><small>هر دامنه در یک خط • برای زیردامنه‌ها از <bdi dir="ltr">*.</bdi> استفاده کن.</small></div>
+ <small id="pending" hidden>تغییرات هنوز اعمال نشده‌اند. تا زمان تأیید، مسیر قبلی فعال است.</small><button id="apply" class="primary" data-icon="route">ذخیرهٔ مسیر</button><small id="allnote" hidden>درخواست‌های وب قابل‌پروکسی Chrome از این مسیر عبور می‌کنند. WebRTC و UDP تضمین نمی‌شوند.</small>
+-</div></details><details id="help" class="card"><summary data-icon="shield" data-phrase="tools"></summary><div class="inside"><div class="dependency"><strong>اتصال به رابط جداگانهٔ Windows x64 و Xray نیاز دارد.</strong> <a href="privacy.html" target="_blank" rel="noopener">راهنما و حریم خصوصی ↗</a></div><small data-phrase="testInfo"></small><small data-phrase="routeInfo"></small></div></details></section>
++</div></details><details id="help" class="card"><summary data-icon="shield" data-phrase="tools"></summary><div class="inside"><div class="dependency"><strong>نسخهٔ پرتابل ویندوز ۶۴ بیت؛ یک‌بار Setup-Portable.cmd را از پوشهٔ استخراج‌شده اجرا کنید.</strong> <a href="privacy.html" target="_blank" rel="noopener">راهنما و حریم خصوصی ↗</a></div><small data-phrase="testInfo"></small><small data-phrase="routeInfo"></small></div></details></section>
+ <section id="manage" hidden><div class="scene"><h2 data-phrase="subscriptions" data-icon="layers"></h2><b id="subCount"></b></div>
+ <div class="card library"><div id="list"></div><div id="subscriptionTools" class="tools"><button id="refresh" data-icon="sync">به‌روزرسانی</button><button id="rename" data-icon="pen">تغییر نام</button><button id="remove" data-icon="trash">حذف</button></div></div>
+ <details class="card" id="addbox"><summary data-icon="plus">اشتراک جدید</summary><div class="inside"><label>نام اشتراک (اختیاری)<input id="title" maxlength="60" placeholder="مثلاً سرورهای شخصی"></label><label>لینک استاندارد سنایی<input id="url" type="password" dir="ltr" placeholder="HTTPS ••••••••" autocomplete="off"></label><button class="primary" id="add" data-icon="plus">ذخیره و دریافت اشتراک</button><details class="fine"><summary data-phrase="privacy"></summary><small id="pairInfo"></small><small> افزودن و به‌روزرسانی، لینک را مستقیم به میزبان اشتراک می‌فرستد. لینک و اطلاعات ورود در این پروفایل با کلید محلی رمزگذاری و ذخیره می‌شوند. فقط اشتراک مورد اعتماد را وارد کن.</small></details></div></details>
+--- a/SelectRoute/language.js
++++ b/SelectRoute/language.js
+@@ -41,7 +41,7 @@
+ }
+ const labels={
+   "پنل کامل": "Full view",
+-  "اتصال به رابط جداگانهٔ Windows x64 و Xray نیاز دارد.": "Requires Windows x64 Bridge and Xray.",
++  "نسخهٔ پرتابل ویندوز ۶۴ بیت؛ یک‌بار Setup-Portable.cmd را از پوشهٔ استخراج‌شده اجرا کنید.": "Windows x64 • Run Setup-Portable.cmd once after extraction.",
+   "راهنما و حریم خصوصی ↗": "Help & privacy",
+   "اتصال": "Connection",
+   "اشتراک‌ها": "Subscriptions",
+--- a/SelectRoute/local.js
++++ b/SelectRoute/local.js
+@@ -2,7 +2,7 @@
+ const waiting=new Map()
+ function native(action,args={}){
+  if(!hostPort){
+-  const port=chrome.runtime.connectNative('com.selectroute.engine')
++  const port=chrome.runtime.connectNative('com.selectroute.engine.portable')
+   hostPort=port
+   port.onMessage.addListener(r=>{const cb=waiting.get(r.id);if(cb)cb(r)})
+   port.onDisconnect.addListener(()=>{
+--- a/SelectRoute/manifest.json
++++ b/SelectRoute/manifest.json
+@@ -30,5 +30,6 @@
+   },
+   "description": "Route selected sites or all eligible Chrome requests • مسیریابی سایت‌های منتخب یا کل مرورگر",
+   "incognito": "not_allowed",
+-  "version_name": "1.0.0"
++  "version_name": "1.0.0 Portable",
++  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwmiQZ4qZjwL62Ako3gfH38uIPHnNYJqMGbTMl6Oi5lZzw6Wof+YPdhDltUf5rLtCejXWebl5NWz0Q9uzvTrIesOfvIq1Q1YsLhvB7/lm5lolroBdN0NqyLoGX5PvxiI4kQLW7Wzgetpup5q51ke0aV3oeKI8Bhu3lHXQAXZk6xi3dzkvTOhxlt9hYb6bJnycDKK44quX/PNXdh+om7HiPYZOm+V7BIcUGgP6MmfiS7EFK0fPp2IPidOVMmWqChqe70fQN13oCOG2nKG5/PkA086kcblmUV2aye2YZCk7FOHll7umSFn3+vbusKkgIjqC4VArf6X3NwqOahEBxQ+LYQIDAQAB"
+ }
+--- a/SelectRoute/privacy.html
++++ b/SelectRoute/privacy.html
+@@ -8,7 +8,7 @@
+ </style>
+ <body><select id="language" aria-label="Language / زبان"><option value="fa">فارسی</option><option value="en">English</option></select><article lang="fa"><h1>D Plugin | حریم خصوصی و راهنما</h1>
+ <p>v1.0.0</p>
+-<p><b>برای اتصال، رابط جداگانهٔ SelectRoute Bridge همراه Xray روی Windows x64 لازم است.</b> فقط بستهٔ ناشر را از صفحهٔ پشتیبانی فروشگاه بگیر. شناسهٔ نمایش‌داده‌شدهٔ نصب‌کننده را با شناسهٔ افزونه مطابقت بده. سپس «تست رابط ویندوز» را بزن. نصب رابط به‌تنهایی افزونه را نصب نمی‌کند.</p>
++<p><b>رابط و Xray برای Windows x64 داخل همین بسته هستند.</b> Setup-Portable.cmd را از پوشهٔ استخراج‌شده اجرا کنید، پوشهٔ SelectRoute را با Load unpacked به Chrome معرفی کنید و «تست رابط ویندوز» را بزنید.</p>
+ <h2>هدف و داده‌های مورد استفاده</h2>
+ <p>تنها هدف، مسیریابی درخواست‌های وب Chrome از طریق سرور انتخابی شماست. نام و نشانی اشتراک، توکن موجود در لینک، تنظیمات نودها شامل شناسه و اطلاعات ورود، زمان و نتیجهٔ دریافت، انقضای اعلام‌شده، انتخاب‌های شما، قواعد دامنه و وضعیت اتصال در همین پروفایل ذخیره می‌شوند. دادهٔ تنظیمات در IndexedDB با AES-GCM و کلید محلی غیرقابل‌صدور از Web Crypto رمزگذاری می‌شود. کلید در همان پروفایل است و در برابر نفوذ به حساب یا دستگاه تضمینی نیست. Chrome تنظیمات پروکسی، شامل دامنه‌های PAC و مجوزهای میزبان، را نیز جداگانه مدیریت می‌کند.</p>
+ <h2>چه کسی چه اطلاعاتی دریافت می‌کند؟</h2>
+@@ -18,12 +18,12 @@
+ <p>ناشر سرویس واسط، همگام‌سازی ابری، تبلیغات یا تحلیل‌گر ندارد. افزونه تاریخچهٔ مرور، محتوای صفحات یا کوکی‌ها را از طریق API مرورگر نمی‌خواند و برای ناشر نمی‌فرستد. اطلاعات فروخته نمی‌شود و برای تبلیغات، اعتبارسنجی مالی یا آموزش مدل استفاده نمی‌شود. سیاست نگهداری سرویس‌دهندگان اشتراک، سرورها، DNS و سایت‌ها مستقل است.</p>
+ <h2>حدود پوشش و کنترل شما</h2>
+ <p>حالت انتخابی فقط دامنه‌های ثبت‌شده را عبور می‌دهد. سایر مقصدها مستقیم‌اند. حالت کل مرورگر تنها درخواست‌هایی را شامل می‌شود که Chrome از پروکسی عبور می‌دهد. هنگام اتصال، پیش‌بینی شبکه و UDP مستقیم WebRTC در سطح پروفایل محدود می‌شوند. اتصال نام سرور، دریافت ساب، پینگ، درخواست‌های DNS صفحات، اتصالات باز، WebRTC، استثناهای Chrome یا سایر برنامه‌ها ممکن است خارج از مسیر باشند. حذف کامل نشت تضمین نمی‌شود. پورت موقت محلی بدون احراز هویت برای برنامه‌های همان رایانه قابل دسترس است.</p>
+-<p>هنگام راه‌اندازی دوبارهٔ Chrome ممکن است اتصال قبلی بازیابی شود. برای پایان، «قطع» را بزنید تا تنظیمات افزونه آزاد شوند. برای حذف یک اشتراک از دکمهٔ حذف استفاده کنید. دسترسی دامنه را می‌توان از تنظیمات افزونه پس گرفت. برای حذف همهٔ داده‌های محلی افزونه آن را حذف کنید. رابط ویندوز را جداگانه با Remove.cmd پاک کنید. برای تماس با ناشر از بخش پشتیبانی صفحهٔ افزونه استفاده کنید.</p>
+-<p>زبان انتخابی در همین مرورگر ذخیره می‌شود.</p></article><article lang="en"><h1>D Plugin · Help & privacy</h1><p>v1.0.0</p><p>Requires Windows x64 Bridge and Xray. Load the SelectRoute directory using Load unpacked in Developer mode. Check the Bridge with Test Bridge.</p>
++<p>هنگام راه‌اندازی دوبارهٔ Chrome ممکن است اتصال قبلی بازیابی شود. برای پایان، «قطع» را بزنید تا تنظیمات افزونه آزاد شوند. برای حذف یک اشتراک از دکمهٔ حذف استفاده کنید. دسترسی دامنه را می‌توان از تنظیمات افزونه پس گرفت. برای حذف همهٔ داده‌های محلی افزونه آن را حذف کنید. برای حذف ثبت رابط، Remove-Portable.cmd را اجرا کنید. سپس می‌توانید پوشه را حذف کنید.</p>
++<p>زبان انتخابی در همین مرورگر ذخیره می‌شود.</p></article><article lang="en"><h1>D Plugin · Help & privacy</h1><p>v1.0.0</p><p>Windows x64 • Run Setup-Portable.cmd once after extraction. Load the SelectRoute directory using Load unpacked in Developer mode. Check the Bridge with Test Bridge.</p>
+ <h2>Local data</h2><p>D Plugin routes Chrome web requests through your chosen server. This profile stores subscription names, addresses and tokens, node credentials, refresh times and results, expiry, server choices, domain rules and connection state. Settings use IndexedDB and AES-GCM with a local non-exportable Web Crypto key. This cannot protect a compromised profile or computer. Language is stored locally. Chrome separately manages proxy settings, PAC domains and host permissions.</p>
+ <h2>Who receives data?</h2><p>Adding or refreshing sends the HTTPS path and token directly to the subscription provider, which sees your IP. Redirects are blocked. Display parameters may be removed. Site permission can cover all HTTPS paths and ports on that host.</p>
+ <p>Native Messaging passes the selected node to the local Bridge and Xray. Optional list tests pass node details to the Bridge to start a temporary Xray proxy for each server. Each operator can see your IP. The Bridge does not need the subscription URL.</p>
+ <p>Chrome checks destinations. Routed traffic uses local SOCKS5 and the chosen node. Operators may see your IP, destination domains, timing, volume and unencrypted content. Sites receive browser requests. The extension does not decrypt destination HTTPS. Use trusted servers only. The optional test sends two HTTPS HEAD requests over one TLS connection through the proxy. The second response is timed. The test sends example.com the exit IP, without subscription credentials. It cannot verify every tab.</p>
+ <p>No publisher relay, cloud sync, advertising or analytics. The extension does not read browsing history, page content or cookies via browser APIs or send them to the publisher. Data is neither sold nor used for advertising, credit assessment or model training. Providers, servers, DNS and sites have their own retention policies.</p>
+ <h2>Coverage and controls</h2><p>Selected sites routes listed domains only. Other destinations go directly. All Chrome covers proxy-eligible requests. Network prediction and direct WebRTC UDP are restricted profile-wide while active. Server lookup, refreshes, pings, page DNS, open connections, WebRTC, Chrome exceptions and other apps may bypass routing. Leaks remain possible. Other local programs can access the temporary unauthenticated port.</p>
+-<p>Chrome may reconnect on restart. Disconnect to release settings. Remove subscriptions individually, revoke host access in Chrome or uninstall to erase extension data. Unregister the Bridge before deleting its directory using Remove.cmd.</p></article><h2>Limited Use</h2><p dir="ltr" lang="en">D Plugin’s use of information received from Google APIs complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.</p><script src="language.js"></script><script src="skin.js"></script></body></html>
++<p>Chrome may reconnect on restart. Disconnect to release settings. Remove subscriptions individually, revoke host access in Chrome or uninstall to erase extension data. Unregister the Bridge before deleting its directory using Remove-Portable.cmd.</p></article><h2>Limited Use</h2><p dir="ltr" lang="en">D Plugin’s use of information received from Google APIs complies with the Chrome Web Store User Data Policy, including the Limited Use requirements.</p><script src="language.js"></script><script src="skin.js"></script></body></html>

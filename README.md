@@ -19,9 +19,21 @@
 3. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the inner `SelectRoute` folder containing `manifest.json`.
 4. In D Plugin, check the bridge under Settings and add an HTTPS subscription from a provider you trust.
 
-**Updating from preview builds 1.6/1.7?** Disconnect, close Chrome and back up your installation folder. Replace its contents in place, run the new setup script, then click **Reload** in the same Chrome profile. Don't uninstall the extension. This is a manual version reset, not a Chrome Web Store update. [Details and rollback](README-FA.txt).
+**Updating from preview builds 1.6/1.7?** Disconnect, close Chrome and back up your installation folder. Replace its contents in place, run the new setup script, then click **Reload** in the same Chrome profile. Don't uninstall the extension. This is a manual version reset, not a Chrome Web Store update. [Details and rollback](docs/install/portable-fa.txt).
 
 **Test scope:** Browser simulations and local Linux transport tests passed for the preview this release is based on. Real Windows installation, production servers, and DNS/WebRTC leak testing are not verified. Windows binaries are not digitally signed.
+
+## 🧩 Source layout
+
+| Directory | Contents |
+| --- | --- |
+| [extension/](extension/) | Shared Chrome extension source and UI assets |
+| [bridge/](bridge/) | Native Windows bridge source (Go) |
+| [packaging/](packaging/) | Store, Portable and standalone companion packaging |
+| [docs/](docs/) | Build instructions, user guides and project images |
+| [licenses/](licenses/) | Third-party notices and licenses |
+
+See the [build guide](docs/BUILD.md). Generated packages and executables aren't checked into the repository.
 
 ## 🤝 Contribute without a public fork
 
@@ -33,4 +45,4 @@ Please don't create or publish a public fork of D Plugin. Open an [issue](https:
 
 ## © Ownership and rebranding
 
-D Plugin's original code, name, logo, and visual identity belong to **officialdarvish**. No permission is granted to rebrand, white-label, remove attribution, or present the project as someone else's without the owner's prior written permission. This applies equally to manual and AI-assisted changes, including output from AI coding tools. This is a permission notice, not a technical restriction on AI systems. Third-party components retain their own licenses. [Full notice](NOTICE.md) · [Third-party licenses](THIRD-PARTY.txt)
+D Plugin's original code, name, logo, and visual identity belong to **officialdarvish**. No permission is granted to rebrand, white-label, remove attribution, or present the project as someone else's without the owner's prior written permission. This applies equally to manual and AI-assisted changes, including output from AI coding tools. This is a permission notice, not a technical restriction on AI systems. Third-party components retain their own licenses. [Full notice](NOTICE.md) · [Third-party licenses](licenses/THIRD-PARTY.txt)

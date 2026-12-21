@@ -6,4 +6,4 @@ The official D Plugin project is maintained at https://github.com/officialdarvis
 
 Please avoid public forks and send proposed improvements to the official issue tracker. The maintainer reviews proposed changes before integrating them.
 
-Xray-core, the Lora font and the Go standard library remain subject to their own terms. See THIRD-PARTY.txt and the applicable license files. No claim is made to third-party work.
+Xray-core, the Lora font and the Go standard library remain subject to their own terms. See [third-party notices](licenses/THIRD-PARTY.txt) and the applicable license files. No claim is made to third-party work.
