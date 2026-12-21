@@ -1,0 +1,50 @@
+<!doctype html><html dir="rtl" lang="fa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>D Plugin</title><link rel="icon" href="icon48.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="ice.css"><link rel="stylesheet" href="islands.css"><link rel="stylesheet" href="compact.css"></head>
+<body><div id="landscape" aria-hidden="true"><canvas width="640" height="320" aria-hidden="true" id="aurora"></canvas><canvas width="640" height="320" aria-hidden="true" id="reflection"></canvas></div><header><div class="brand" dir="ltr"><img width="34" height="34" src="icon48.png" alt=""><b>D <span>Plugin</span></b></div><button id="open" data-icon="expand">پنل کامل</button><small class="version" dir="ltr">v1.7.0</small><select id="language" aria-label="Language / زبان" dir="ltr"><option value="en">English</option><option value="fa">فارسی</option></select></header>
+
+<nav><button data-page="home" data-icon="power">اتصال</button><button data-page="manage" data-icon="layers">اشتراک‌ها</button><button data-page="settings" data-icon="shield" data-copy="settings"><svg class="gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.3"/><path d="M10 2h4l.6 2.4 2 .9 2.3-1.1 2.6 3.2-1.6 2 .5 2.3 2 1.4-1 4-2.6-.1-1.5 1.7.2 2.4-3.8 1.2-1.6-2h-2l-1.6 2-3.6-1.9.5-2.4-1.3-1.8-2.4-.2-.6-4 2.2-1.2.7-2.2-1.4-2.1 3-2.7 2.1 1.3 2-.8z"/></svg></button></nav>
+<aside id="notice" hidden></aside><main>
+<section id="home">
+<div id="configPicker" hidden>
+ <div class="heading"><h2 data-icon="server" id="pickTitle"></h2><bdi id="pickSub" dir="auto"></bdi></div>
+ <input id="filterConfigs" type="search" dir="auto" autocomplete="off">
+ <div id="configRows"></div>
+ <div id="pickError" role="alert"></div>
+ <div class="tools"><button id="backChoice"></button><button id="applyChoice" class="primary"></button></div>
+</div>
+<div class="hero">
+ 
+<div id="welcome" hidden>به D Plugin خوش آمدید. ابتدا اشتراک خود را اضافه کنید.</div><div id="state" role="status">بررسی تنظیمات</div>
+<div class="ring"><i aria-hidden="true" class="wave"></i><i aria-hidden="true" class="wave echo"></i><i aria-hidden="true" class="orbit"></i><i aria-hidden="true" class="orbit far"></i><button id="connect" data-icon="power">اتصال</button><button hidden id="off" data-icon="power">قطع</button></div>
+<time dir="ltr" id="elapsed">--:--:--</time><b id="mapTitle" data-copy="route"></b>
+ <div id="map"><div><i>1</i>Chrome</div><button id="mapServer"><i>2</i><bdi id="via" dir="ltr"></bdi></button><div><i>3</i><span id="destination"></span></div></div>
+ <span id="scope"></span><small id="outside"></small>
+ 
+ </div>
+ <div id="serverIsland"><div id="serverLine"><button id="serverCard" aria-expanded="false" aria-controls="configPicker" data-icon="server"><small id="serverLabel"></small><strong id="active" dir="auto"></strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"><path d="M4 15L17 2l5 5L9 20l-6 1zM14 5l5 5"/></svg></button><div class="checks">
+<div class="check"><button id="probe" data-icon="pulse"><span id="probeLabel"></span><small id="measureMode" dir="ltr"></small></button></div>
+</div></div></div><div id="atlasMode"><b data-copy="mode"></b><div class="switch"><button data-choice="some" data-copy="selected"></button><button data-choice="all" data-copy="all"></button></div><small id="draft" hidden data-copy="draft"></small></div>
+ <div id="desk"><div class="heading"><h2 data-copy="switch"></h2><select id="deskSub"></select></div><input type="search" id="search" autocomplete="off"><div id="results"></div></div>
+ <button id="sites" data-icon="route"><b data-copy="rules"></b><span id="count"></span></button>
+ <button id="mainAction"></button>
+ 
+</section>
+ <section id="settings" hidden>
+ <div class="scene"><h2 data-phrase="settings" data-icon="gear"></h2></div><div class="card appearance"><label><span data-copy="appearance"></span><select id="theme" dir="ltr"><option value="onyx">Onyx Focus · Ice Blue</option><option value="atlas">Terracotta Atlas</option><option value="indigo">Indigo Desk</option></select></label></div>
+ <div class="card route">
+<div class="heading"><h2 data-icon="server" data-phrase="servers"></h2><button class="link" data-page="manage" id="manageLink">مدیریت</button></div>
+<div class="subline"><label>اشتراک<select id="subs"></select></label><button id="quick" data-icon="sync"></button></div><small id="last"></small>
+<label>سرور<select id="nodes" dir="ltr"></select></label><small id="info"></small>
+<div class="tools"><button id="best" data-icon="pulse" data-phrase="best"></button><button id="checkHost" data-icon="shield" data-phrase="test"></button></div><div class="batch"><small id="progress" role="status"></small><button id="stopBatch" hidden></button></div></div>
+<details class="card" id="rulesGroup"><summary data-icon="route"><b data-phrase="routing"></b><small id="modeTag"></small></summary><div class="inside">
+<select id="mode" hidden><option value="some">انتخابی</option><option value="all">کل مرورگر</option></select>
+<div class="switch"><button data-mode="some" data-icon="list">سایت‌های منتخب</button><button data-mode="all" data-icon="globe">کل مرورگر</button></div>
+<div id="rulebox"><textarea id="rules" dir="ltr" aria-label="دامنه‌ها" rows="2" placeholder="example.com&#10;*.example.org" spellcheck="false"></textarea><small>هر دامنه در یک خط • برای زیردامنه‌ها از <bdi dir="ltr">*.</bdi> استفاده کن.</small></div>
+<small id="pending" hidden>تغییرات هنوز اعمال نشده‌اند. تا زمان تأیید، مسیر قبلی فعال است.</small><button id="apply" class="primary" data-icon="route">ذخیرهٔ مسیر</button><small id="allnote" hidden>درخواست‌های وب قابل‌پروکسی Chrome از این مسیر عبور می‌کنند. WebRTC و UDP تضمین نمی‌شوند.</small>
+</div></details><details id="help" class="card"><summary data-icon="shield" data-phrase="tools"></summary><div class="inside"><div class="dependency"><strong>اتصال به رابط جداگانهٔ Windows x64 و Xray نیاز دارد.</strong> <a href="privacy.html" target="_blank" rel="noopener">راهنما و حریم خصوصی ↗</a></div><small data-phrase="testInfo"></small><small data-phrase="routeInfo"></small></div></details></section>
+<section id="manage" hidden><div class="scene"><h2 data-phrase="subscriptions" data-icon="layers"></h2><b id="subCount"></b></div>
+<div class="card library"><div id="list"></div><div id="subscriptionTools" class="tools"><button id="refresh" data-icon="sync">به‌روزرسانی</button><button id="rename" data-icon="pen">تغییر نام</button><button id="remove" data-icon="trash">حذف</button></div></div>
+<details class="card" id="addbox"><summary data-icon="plus">اشتراک جدید</summary><div class="inside"><label>نام اشتراک (اختیاری)<input id="title" maxlength="60" placeholder="مثلاً سرورهای شخصی"></label><label>لینک استاندارد سنایی<input id="url" type="password" dir="ltr" placeholder="HTTPS ••••••••" autocomplete="off"></label><button class="primary" id="add" data-icon="plus">ذخیره و دریافت اشتراک</button><details class="fine"><summary data-phrase="privacy"></summary><small id="pairInfo"></small><small> افزودن و به‌روزرسانی، لینک را مستقیم به میزبان اشتراک می‌فرستد. لینک و اطلاعات ورود در این پروفایل با کلید محلی رمزگذاری و ذخیره می‌شوند. فقط اشتراک مورد اعتماد را وارد کن.</small></details></div></details>
+</section>
+</main><output tabindex="0" id="msg" role="status"></output>
+<dialog id="modal"><form method="dialog"><h2 id="caption"></h2><input id="newName" maxlength="60" aria-label="نام جدید"><p id="question"></p><div class="tools"><button id="approve" value="ok">تأیید</button><button value="cancel" formnovalidate>انصراف</button></div></form></dialog>
+<script src="language.js"></script><script src="core.js"></script><script src="parser.js"></script><script src="ui.js"></script><script src="local.js"></script><script src="vault.js"></script><script src="themes.js"></script><script src="ice.js"></script><script src="panels.js"></script><script src="app.js"></script></body></html>

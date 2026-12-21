@@ -1,1 +1,36 @@
-# D-Plugin
+# D Plugin
+
+[🇮🇷 فارسی](README_FA.md) · [📦 Downloads](https://github.com/officialdarvish/D-Plugin/releases) · [💬 Suggestions & fixes](https://github.com/officialdarvish/D-Plugin/issues)
+
+**A Chrome proxy extension for Windows x64, built and maintained by [officialdarvish](https://github.com/officialdarvish).** Route selected websites or the entire browser through your subscription. It does not route other Windows apps.
+
+![D Plugin: Onyx Ice Blue in Persian and English, with demo data](docs/images/d-plugin-onyx.webp)
+
+## ✨ Features
+
+- 🌐 Selective routing or whole-Chrome routing, with an in-place server picker.
+- 🔌 Import HTTPS subscriptions in plain text or Base64. Tested formats include VLESS and VLESS Encryption, VMess, Trojan, Shadowsocks / 2022, HTTP(S) CONNECT and SOCKS5. See the [compatibility report](TESTS-FA.md) for tested combinations and limitations.
+- 🎨 Persian and English interfaces with Onyx Ice Blue, Terracotta Atlas and Indigo Desk.
+
+## 🚀 Install on Windows
+
+1. Download the **Portable Windows x64** ZIP from [Releases](https://github.com/officialdarvish/D-Plugin/releases) and extract it to a permanent folder. The built-in GitHub “Source code” ZIP is **not** the installer.
+2. Run `Setup-Portable.cmd` from the extracted folder with your regular Windows account. It registers the companion for that account.
+3. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the inner `SelectRoute` folder containing `manifest.json`.
+4. In D Plugin, check the bridge under Settings and add an HTTPS subscription from a provider you trust.
+
+**Updating from preview builds 1.6/1.7?** Disconnect, close Chrome and back up your installation folder. Replace its contents in place, run the new setup script, then click **Reload** in the same Chrome profile. Don't uninstall the extension. This is a manual version reset, not a Chrome Web Store update. [Details and rollback](README-FA.txt).
+
+**Test scope:** Browser simulations and local Linux transport tests passed for the preview this release is based on. Real Windows installation, production servers, and DNS/WebRTC leak testing are not verified. Windows binaries are not digitally signed.
+
+## 🤝 Contribute without a public fork
+
+Please don't create or publish a public fork of D Plugin. Open an [issue](https://github.com/officialdarvish/D-Plugin/issues) to report bugs or suggest an improvement. If you've already made a fix locally, attach a small patch and test notes to the issue. The maintainer reviews submissions before integrating them into the official project. Never include subscription URLs, passwords, or other credentials.
+
+## 🔗 Official links
+
+[▶️ YouTube](https://www.youtube.com/@officialdarvish) · [📣 Telegram channel](https://t.me/officialdarvishchannel) · [👥 Telegram group](https://t.me/official_darvish)
+
+## © Ownership and rebranding
+
+D Plugin's original code, name, logo, and visual identity belong to **officialdarvish**. No permission is granted to rebrand, white-label, remove attribution, or present the project as someone else's without the owner's prior written permission. This applies equally to manual and AI-assisted changes, including output from AI coding tools. This is a permission notice, not a technical restriction on AI systems. Third-party components retain their own licenses. [Full notice](NOTICE.md) · [Third-party licenses](THIRD-PARTY.txt)
