@@ -28,29 +28,17 @@ async function update(url,index){
    const selected=x.nodes[x.index]?.line
    Object.assign(x,result,{index:Math.max(0,result.nodes.findIndex(n=>n.line===selected)),updated:Date.now(),error:''})
   }else x.error=reason
+  config.revision=(config.revision||0)+1
   await vault.set({config})
   return {error:reason,count:x.nodes.length}
  }finally{inFlight.delete(url)}
 }
-chrome.runtime.onMessage.addListener((m,sender,reply)=>{
- if(sender.id!==chrome.runtime.id||sender.tab?.url?.startsWith('http')||m?.action!=='refresh')return
- update(m.url,m.index).then(reply,()=>reply({error:'ذخیرهٔ فهرست ممکن نشد؛ فضای ذخیره‌سازی را بررسی کن'}))
- return true
-})
-
 importScripts('core.js','local.js','privacy.js')
 const prefs=chrome.proxy.settings
 async function transition(m){
  const {config:c}=await vault.get()
  const state=await prefs.get({})
- if(m.action==='off'){
-  await prefs.clear({scope:'regular'})
-  if((await prefs.get({})).levelOfControl==='controlled_by_this_extension')return {error:'control'}
-  if(hostPort)await native('stop')
-  const privacyClean=await unprotectRoute()
-  if(c){c.applied='';delete c.port;delete c.active;delete c.startedAt;await vault.set({config:c})}
-  return privacyClean?{ok:true}:{error:'privacy-clear'}
- }
+ c.revision=(c.revision||0)+1
  const choosing=m.action==='choose'
  if(choosing){
   const item=c?.list[c.index]
@@ -99,26 +87,4 @@ async function transition(m){
   return {error:'control',retry:choosing}
  }
 }
-async function serial(m){
- if(changing)return {error:'busy'}
- changing=true
- try{
-  const result=await transition(m)
-  if(m.action==='choose'&&result.retry){
-   const prior=await transition({action:'restore'})
-   return {error:result.error,restored:!!prior.ok}
-  }
-  return result
- }finally{changing=false}
-}
-chrome.runtime.onInstalled.addListener(()=>serial({action:'restore'}).catch(()=>{}))
-chrome.runtime.onStartup.addListener(()=>serial({action:'restore'}).catch(()=>{}))
-chrome.runtime.onMessage.addListener((m,sender,reply)=>{
- if(sender.id!==chrome.runtime.id||!sender.url?.startsWith(chrome.runtime.getURL('index.html')))return
- let task
- if(['connect','off','choose'].includes(m.action))task=serial(m)
- else if(['probe','status','ping'].includes(m.action))task=native(m.action,m.action==='ping'?{lines:m.lines}:{})
- else return
- task.then(reply,()=>reply({error:'host'}))
- return true
-})
+importScripts('guard.js')

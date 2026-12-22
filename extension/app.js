@@ -1,9 +1,21 @@
 const $=id=>document.getElementById(id),proxy=globalThis.chrome?.proxy?.settings,own='controlled_by_this_extension'
 let s,current,busy=false,health=''
-const sub=()=>s.list[+$('subs').value],save=()=>vault.set({config:s})
+const sub=()=>s.list[+$('subs').value]
+let writes=Promise.resolve(),editing=0
+function save(){
+ const draft=structuredClone(s),source=s
+ editing++
+ const next=writes.then(async()=>{
+  if(source!==s)throw new DisplayError(issues.busy)
+  const r=await call('edit',{config:draft})
+  source.revision=r.revision
+ })
+ writes=next.catch(()=>{}).finally(()=>{editing--})
+ return next
+}
 function requireOK(ok,msg){if(!ok)throw new DisplayError(msg)}
 function remember(){
- if(!s||busy)return
+ if(!s||busy||s.armed)return
  $('msg').textContent=''
  if(current?.levelOfControl===own){
   $('pending').hidden=$('mode').value===s.mode&&$('rules').value.trim()===s.rules
@@ -74,7 +86,7 @@ async function importSub(update){
  await save()
  if(!update){$('url').value='';$('title').value=''}
  $('msg').textContent=tr('در حال دریافت سرورها…','Fetching servers…')
- const res=await chrome.runtime.sendMessage({action:'refresh',url:u.href,index:i})
+ const res=await chrome.runtime.sendMessage({action:'refresh',revision:s.revision,url:u.href,index:i})
  s=(await vault.get()).config
  render()
  if(res?.error)throw new DisplayError(reasonText(res.error)+(res.count?tr('؛ فهرست قبلی حفظ شد','. Previous list kept'):tr('؛ لینک ذخیره است. به‌روزرسانی را بزن','. Link saved. Try Refresh')))
@@ -83,9 +95,9 @@ async function importSub(update){
 
 }
 const need17=tr('برای پشتیبانی از این سرور، Setup-Portable.cmd نسخهٔ ۱.۷ را اجرا و کروم را دوباره باز کنید.','This server needs Bridge 1.7. Run Setup-Portable.cmd and restart Chrome.')
-const issues={upgrade:need17,privacy:tr('مرورگر اجازهٔ محدودکردن پیش‌بینی شبکه و WebRTC را نداد. افزونه یا سیاست دیگری ممکن است کنترل را در اختیار داشته باشد.','Chrome could not restrict network prediction and WebRTC. Check other extensions or policies.'), 'privacy-clear':tr('مسیر Chrome قطع شد اما بازیابی بعضی تنظیمات حریم خصوصی تأیید نشد. افزونه را غیرفعال کن.','Route cleared. Privacy restoration unconfirmed. Disable the extension.'),host:tr('رابط ویندوز پیدا نشد. نصب رابط ویندوز و تطابق شناسهٔ فروشگاه را بررسی کن.','Check the Windows Bridge installation and extension ID, then retry.'),engine:tr('اجرای xray.exe ناموفق بود','Could not start xray.exe'),config:tr('هسته کانفیگ را نپذیرفت. پارامترها و نسخهٔ هسته را بررسی کن.','Engine rejected configuration. Check settings and engine version.'),unsupported:tr('این ترکیب پروتکل یا انتقال پشتیبانی نمی‌شود','Unsupported protocol or transport'),control:tr('مرورگر کنترل مسیر را نپذیرفت','Chrome denied route control'),expired:tr('سرور موجود نیست یا اشتراک منقضی شده','Server missing or subscription expired'),probe:tr('آزمون HTTPS موفق نبود. تنظیم مسیر حفظ شده است.','HTTPS test failed. Route retained.'),stopped:tr('هسته متوقف است. قطع و دوباره وصل کن.','Engine stopped. Disconnect and reconnect.'),busy:tr('درخواست قبلی هنوز تمام نشده','Previous request still running'),timeout:tr('مهلت ارتباط با هسته پایان یافت','Engine timed out'),port:tr('پورت داخلی آماده نیست','Local port unavailable')}
+const issues={guard:tr('مسدودسازی تأیید نشد. مجوزها را بررسی کنید.','Block unconfirmed. Check permissions.'),upgrade:need17,privacy:tr('مرورگر اجازهٔ محدودکردن پیش‌بینی شبکه و WebRTC را نداد. افزونه یا سیاست دیگری ممکن است کنترل را در اختیار داشته باشد.','Chrome could not restrict network prediction and WebRTC. Check other extensions or policies.'), 'privacy-clear':tr('مسیر Chrome قطع شد اما بازیابی بعضی تنظیمات حریم خصوصی تأیید نشد. افزونه را غیرفعال کن.','Route cleared. Privacy restoration unconfirmed. Disable the extension.'),host:tr('رابط ویندوز پیدا نشد. نصب رابط ویندوز و تطابق شناسهٔ فروشگاه را بررسی کن.','Check the Windows Bridge installation and extension ID, then retry.'),engine:tr('اجرای xray.exe ناموفق بود','Could not start xray.exe'),config:tr('هسته کانفیگ را نپذیرفت. پارامترها و نسخهٔ هسته را بررسی کن.','Engine rejected configuration. Check settings and engine version.'),unsupported:tr('این ترکیب پروتکل یا انتقال پشتیبانی نمی‌شود','Unsupported protocol or transport'),control:tr('مرورگر کنترل مسیر را نپذیرفت','Chrome denied route control'),expired:tr('سرور موجود نیست یا اشتراک منقضی شده','Server missing or subscription expired'),probe:tr('آزمون HTTPS موفق نبود. تنظیم مسیر حفظ شده است.','HTTPS test failed. Route retained.'),stopped:tr('هسته متوقف است. قطع و دوباره وصل کن.','Engine stopped. Disconnect and reconnect.'),busy:tr('درخواست قبلی هنوز تمام نشده','Previous request still running'),timeout:tr('مهلت ارتباط با هسته پایان یافت','Engine timed out'),port:tr('پورت داخلی آماده نیست','Local port unavailable')}
 async function call(action,args={}){
- const r=await chrome.runtime.sendMessage({action,...args})
+ const r=await chrome.runtime.sendMessage({action,revision:s.revision,...args})
  requireOK(r&&!r.error,issues[r?.error]||tr('پاسخ هسته معتبر نیست','Invalid engine response'))
  return r
 }
@@ -155,21 +167,10 @@ function route(){
  requireOK(all||rules,tr('حداقل یک دامنه لازم است','Enter at least one domain'))
  return {data:localPAC($('mode').value,rules,s.port||1),rules,all}
 }
-async function setRoute(data){
- await proxy.set({value:{mode:'pac_script',pacScript:{mandatory:true,data}},scope:'regular'})
- const p=await proxy.get({})
- requireOK(p.levelOfControl===own&&p.value.pacScript?.mandatory&&p.value.pacScript.data===data,tr('تنظیم مسیر در Chrome تأیید نشد','Chrome did not confirm routing'))
-}
 async function applyRules(){
- const {data,rules}=route()
- const p=await proxy.get({})
- const on=p.levelOfControl===own
- if(on){
-  requireOK(s.applied&&p.value.pacScript?.data===s.applied,tr('کنترل مسیر تغییر کرده؛ ابتدا قطع کن','Control changed. Disconnect first'))
-  await setRoute(data)
-  s.applied=data
- }
- Object.assign(s,{rules,mode:$('mode').value});await save()
+ const {rules}=route()
+ const on=!!s.applied
+ await call('rules',{mode:$('mode').value,rules})
  return on?tr('مسیر جدید در Chrome اعمال شد','New route applied in Chrome'):tr('تنظیمات مسیر ذخیره شد','Routing saved')
 }
 function allowTransport(nodes){
@@ -181,14 +182,59 @@ async function connect(){
  if(!confirm(tr('با اتصال، مقصدها و ترافیک مشمول به Xray محلی و سرور انتخابی سپرده می‌شوند. تنظیمات پروکسی، پیش‌بینی شبکه و WebRTC این پروفایل تا قطع دستی تغییر می‌کنند. هنگام اجرای دوباره، تلاش برای اتصال تکرار می‌شود. ادامه می‌دهی؟','Selected traffic and destinations will pass through local Xray and your server. Profile proxy, network prediction and WebRTC settings change until manual disconnect. Chrome will retry on restart. Continue?')))return
  Object.assign(s,{rules,mode:$('mode').value,index:+$('subs').value})
  sub().index=+$('nodes').value
- await save()
+ if(!s.kill)await save()
  health=''
  await call('connect')
  health=tr('متصل • خروجی تست نشده','Connected • Exit untested')
  s=(await vault.get()).config
  return ''
 }
+function guardUI(ok){
+ const active=!!s.kill,armed=!!s.armed
+ $('guardName').textContent=tr('کلید قطع اضطراری','Kill Switch')
+ const toggle=$('killSwitch')
+ toggle.setAttribute('aria-checked',String(active))
+ toggle.disabled=busy
+ toggle.textContent=active?tr('روشن','On'):tr('خاموش','Off')
+ $('guardHint').textContent=active?
+  tr('کل کروم • خاموش کردن، اتصال را قطع می‌کند و حالت قبلی را برمی‌گرداند.','All Chrome • Turning off disconnects and restores your previous mode.'):
+  tr('پس از اتصال، اگر تونل قطع شود ترافیک وب کل کروم را می‌بندد.','Block Chrome web traffic if the tunnel fails after you connect.')
+ $('guardBar').hidden=!active
+ $('atlasMode').hidden=$('sites').hidden=$('rulesGroup').hidden=active
+ if(!active)return
+ for(const el of document.querySelectorAll('[data-choice],[data-mode],#rules,#apply'))el.disabled=true
+ $('guardStatus').textContent=tr('قطع اضطراری • کل کروم','Kill Switch · All Chrome')
+ $('retry').textContent=tr('تلاش دوباره','Reconnect')
+ $('retry').hidden=!armed||ok
+ $('retry').disabled=busy
+ if(!armed){
+  $('guardStatus').textContent=tr('قطع اضطراری • آمادهٔ اتصال','Kill Switch · Standby')
+  return
+ }
+ $('off').hidden=false
+ $('off').disabled=busy
+ $('connect').hidden=true
+ $('probe').disabled=busy||!ok
+ for(const el of document.querySelectorAll('#manage :is(button,input),#subs,#nodes,#quick,#deskSub,#best'))el.disabled=true
+ const phase={checking:tr('در حال اتصال…','Connecting…'),blocked:tr('وب مسدود است','Web blocked'),unsafe:issues.guard,recovery:tr('مسدود • بازیابی دستی','Blocked · Recovery')}
+ $('state').textContent=ok?tr('متصل','Connected'):phase[s.phase]||tr('کنترل مسیر از دست رفت','Route control lost')
+ if(s.failure&&!ok){
+  const reasons={control:tr('کنترل مسیر','Proxy control'),privacy:tr('حریم خصوصی','Privacy'),probe:tr('آزمون HTTPS','HTTPS check'),host:tr('رابط در دسترس نیست','Bridge offline'),config:tr('کانفیگ نامعتبر','Invalid config'),stopped:tr('توقف هسته','Engine stopped')}
+  $('guardStatus').textContent=reasons[s.failure]||tr('قطع اضطراری • خطا','Kill Switch · Error')
+  $('guardStatus').title=issues[s.failure]||issues.guard
+ }
+}
 const actions={
+ async killSwitch(){
+  const warning=s.kill?
+   tr('قطع اضطراری خاموش و اتصال قطع می‌شود. حالت قبلی برمی‌گردد و مرور مستقیم ممکن می‌شود. ادامه می‌دهید؟','Turn off Kill Switch, disconnect and restore the previous mode? Direct browsing may resume.'):
+   tr('همهٔ سایت‌ها از سرور انتخابی می‌گذرند. از شروع اتصال تا قطع دستی، شکست آزمون وب را می‌بندد. هر ۳۰ ثانیه دو درخواست HEAD از تونل به example.com ارسال می‌شود و IP خروجی را می‌بیند. اتصال فعلی دوباره برقرار شود؟','Route all Chrome sites through the chosen server and reconnect if active? From Connect until manual disconnect, failed checks block browsing. Two HEAD requests via the tunnel to example.com every 30 seconds expose the exit IP to that site.')
+  if(!confirm(warning))return
+  health=''
+  await call(s.kill?'disable':'enable')
+ },
+ async retry(){health='';await call('retry')},
+
  async checkHost(){
  const r=await call('status')
  requireOK(r.mode===method,upgrade)
@@ -197,7 +243,9 @@ const actions={
  return r.running?tr('هسته در حال اجراست','Engine running'):tr('رابط ویندوز آماده است. هسته هنگام اتصال اجرا می‌شود.','Windows Bridge ready. Engine starts on connection.')
  },
  best:measureList,
- async off(){health='';await call('off');s=(await vault.get()).config;return tr('مسیر Chrome بازیابی شد','Chrome routing restored')},
+ async off(){
+ if(s.armed&&!confirm(tr('قطع دستی، مسدودسازی را تا اتصال بعدی برمی‌دارد. مرور عادی ممکن است مستقیم باشد. ادامه می‌دهید؟','Disconnect and unblock until the next connection? Browsing may go direct.')))return
+ health='';await call('off');s=(await vault.get()).config;return tr('مسیر Chrome بازیابی شد','Chrome routing restored')},
  apply:applyRules,
  add:()=>importSub(false),refresh:()=>importSub(true),connect,probe,
  async remove(){if(sub()&&await ask(true)){s.list.splice(s.index,1);s.index=Math.max(0,s.index-1);await save();render();return tr('اشتراک حذف شد','Subscription removed')}},
@@ -211,11 +259,16 @@ for(const [id,fn] of Object.entries(actions))$(id).onclick=async()=>{
  if(id==='connect'&&!s.list.length){page('manage');showAdd();$('url').focus();error(tr('لینک اشتراک سنایی را وارد کن','Enter your Sanaei subscription link'));return}
  $('msg').classList.remove('error')
  if(['connect','off'].includes(id))document.body.dataset.signal='waiting';if(id==='connect')$('state').textContent=tr('در حال اتصال…','Connecting…');busy=true;document.querySelectorAll('button:not(dialog button),input:not(dialog input),textarea,select').forEach(b=>b.disabled=true);$('msg').textContent=tr('در حال اجرا…','Working…')
- try{const message=await fn()
+ try{await writes;const message=await fn()
  if(id==='add')$('addbox').open=false
  if(id==='add'||id==='apply')page('home')
  $('msg').textContent=message||''}catch(e){if(['connect','off'].includes(id))health=tr('ارتباط تأیید نشد','Connection unconfirmed');$('msg').classList.add('error');$('msg').textContent=e instanceof DisplayError?e.message:known[e.message]?reasonText(e.message):tr('درخواست کامل نشد. مجوز و تنظیمات را بررسی کن.','Request failed. Check permissions and settings.')}
- finally{busy=false;await state()}
+ finally{
+  try{
+   const fresh=(await vault.get()).config
+   if(fresh&&JSON.stringify(fresh)!==JSON.stringify(s)){s=fresh;render()}
+  }finally{busy=false;await state()}
+ }
 }
 $('subs').onchange=()=>{s.index=+$('subs').value;nodes();listUI();remember();$('best').disabled=!sub()?.nodes.length;paint()}
 $('mode').onchange=modeUI
@@ -228,9 +281,23 @@ for(const [field,action] of Object.entries({title:'add',url:'add'})){
 }
 async function init(){
 
- s=(await vault.get()).config||{list:[],index:0,mode:'all',rules:''}
+ try{s=(await vault.get()).config||{list:[],index:0,mode:'all',rules:''}}catch{
+  // Never erase unreadable subscription data to recover a stuck browser.
+  const reset=document.createElement('button')
+  reset.textContent=tr('قطع اضطراری و آزاد کردن مرورگر','Disconnect and unblock browsing')
+  reset.onclick=async()=>{
+   if(!confirm(tr('مرور مستقیم ممکن می‌شود. داده‌ها پاک نمی‌شوند. پس از بازیابی تنظیمات، اتصال ممکن است برگردد. ادامه می‌دهید؟','Allow direct browsing? Saved data will stay intact. The route may return if storage recovers.')))return
+   const r=await chrome.runtime.sendMessage({action:'emergencyOff'})
+   if(r?.ok)reset.textContent=tr('مرورگر آزاد شد','Browsing unblocked')
+   else error(issues[r?.error]||issues.guard)
+  }
+  document.querySelector('main').replaceChildren(reset)
+  document.querySelector('nav').hidden=true
+  error(tr('تنظیمات خوانده نشد.','Cannot read settings.'))
+  return
+ }
  render();await state()
- if(current.levelOfControl===own&&s.applied){
+ if(!s.armed&&current.levelOfControl===own&&s.applied){
   try{
    const r=await call('status')
    health=r.running&&r.port===s.port?tr('متصل • خروجی تست نشده','Connected • Exit untested'):tr('هسته متوقف است • قطع و دوباره وصل کن','Engine stopped • Reconnect')
@@ -241,9 +308,9 @@ async function init(){
 if(proxy){
 proxy.onChange.addListener(()=>{if(s&&!busy){health='';$('msg').textContent='';state()}})
 vault.events.onmessage=async()=>{
- if(busy)return
+ if(busy||editing)return
  const {config}=await vault.get()
- if(!busy&&config&&JSON.stringify(config)!==JSON.stringify(s)){s=config;health='';render();await state()}
+ if(!busy&&!editing&&config&&JSON.stringify(config)!==JSON.stringify(s)){s=config;health='';render();await state()}
 }
 init().catch(()=>error(tr('بارگذاری تنظیمات ناموفق بود. افزونه را از chrome://extensions دوباره بارگذاری کن.','Could not load settings. Reload in chrome://extensions.')))
 }else{

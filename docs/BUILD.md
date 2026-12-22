@@ -14,11 +14,11 @@ From the repository root, with Python 3:
 python3 packaging/build.py store
 ```
 
-The generated `dist/D-Plugin-1.0.0-Store.zip` contains `manifest.json` at its root. It has no Chrome key, executable or installer. A Chrome Web Store submission is separate from building this ZIP.
+The generated `dist/D-Plugin-1.1.0-Store.zip` contains `manifest.json` at its root. It has no Chrome key, executable or installer. A Chrome Web Store submission is separate from building this ZIP.
 
 ## Windows x64 Portable archive
 
-For `v1.0.0`, use the existing, verified Xray and two bridge binaries. Supply the directory containing `xray.exe`, `SelectRouteHost17.exe` and the optional-for-rollback legacy binary `SelectRouteHost.exe` (required by the packaging command so the stock archive always includes rollback). This command verifies all three hashes before creating a ZIP. It does not download or run the binaries.
+For `v1.1.0`, use the existing, verified Xray and two bridge binaries. Supply the directory containing `xray.exe`, `SelectRouteHost17.exe` and the optional-for-rollback legacy binary `SelectRouteHost.exe` (required by the packaging command so the stock archive always includes rollback). This command verifies all three hashes before creating a ZIP. It does not download or run the binaries.
 
 ```sh
 python3 packaging/build.py portable --engine-dir /path/to/verified/engine

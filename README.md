@@ -12,6 +12,14 @@
 - 🔌 Import HTTPS subscriptions in plain text or Base64. Tested formats include VLESS and VLESS Encryption, VMess, Trojan, Shadowsocks / 2022, HTTP(S) CONNECT and SOCKS5. Not every protocol or transport combination is supported.
 - 🎨 Persian and English interfaces with Onyx Ice Blue, Terracotta Atlas and Indigo Desk.
 
+## Kill Switch · 1.1.0
+
+Enable **Settings → Kill Switch** to use All Chrome. Standby permits normal browsing until Connect. If already connected, enabling it reconnects. During connection and server changes a persistent browser rule blocks supported web requests. Only a verified mandatory SOCKS5 route with no DIRECT fallback receives a session exception. A failed check blocks browsing until recovery. Use **Reconnect** to retry now. **Disconnect** releases the block until your next connection. Turning the switch off also restores the previous routing mode and preserves your site list.
+
+Chrome asks for request filtering and alarms. While armed, the Bridge checks example.com through the tunnel using two HTTPS HEAD requests about every 30 seconds and on reconnect. The site sees the exit IP. An unavailable test site can block a working tunnel. Alarms can be delayed during sleep. The extension restricts network prediction and direct WebRTC UDP and clears its overrides on manual disconnect. It does not control all DNS or UDP.
+
+This covers eligible web traffic in the regular profile only. DNR cannot distinguish a direct request from a proxied one. Policy or proxy takeover, startup, existing connections and in-flight traffic can leave gaps before Chrome signals a change. Incognito, other apps, privileged traffic, disabling or removing the extension are outside the guard. This is not a system firewall.
+
 ## 🚀 Install on Windows
 
 1. Download the **Portable Windows x64** ZIP from [Releases](https://github.com/officialdarvish/D-Plugin/releases) and extract it to a permanent folder. The built-in GitHub “Source code” ZIP is **not** the installer.
@@ -19,9 +27,9 @@
 3. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the inner `SelectRoute` folder containing `manifest.json`.
 4. In D Plugin, check the bridge under Settings and add an HTTPS subscription from a provider you trust.
 
-**Updating from preview builds 1.6/1.7?** Disconnect, close Chrome and back up your installation folder. Replace its contents in place, run the new setup script, then click **Reload** in the same Chrome profile. Don't uninstall the extension. This is a manual version reset, not a Chrome Web Store update. [Details and rollback](docs/install/portable-fa.txt).
+**Updating from 1.0.0 or previews 1.6/1.7?** Disconnect, close Chrome and back up your installation folder. Replace its contents in place, run the new setup script, then click **Reload** in the same Chrome profile. Don't uninstall the extension. Accept the new permissions when prompted. Preview builds use a different version sequence. [Details and rollback](docs/install/portable-fa.txt).
 
-**Test scope:** Browser simulations and local Linux transport tests passed for the preview this release is based on. Real Windows installation, production servers, and DNS/WebRTC leak testing are not verified. Windows binaries are not digitally signed.
+**Test scope:** Local Linux routing and simulated extension APIs were tested. Full Chrome enforcement remains unverified. Real Windows installation, production servers, and DNS/WebRTC leak testing are not verified. Windows binaries are not digitally signed.
 
 ## 🧩 Source layout
 

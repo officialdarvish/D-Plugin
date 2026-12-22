@@ -8,12 +8,12 @@ const privacyScope = {scope:'regular'};
 async function unprotectRoute() {
  const results=await Promise.allSettled(privacyValues.map(async ([name])=>{
   const option=chrome.privacy?.network?.[name];
-  if(option&&(await option.get({incognito:false})).levelOfControl==='controlled_by_this_extension')
+  if(option)
     await option.clear(privacyScope);
  }));
  return results.every(r=>r.status==='fulfilled');
 }
-async function protectRoute() {
+async function protectRoute(locked=false) {
  try {
   for(const [name,value] of privacyValues){
    const option=chrome.privacy?.network?.[name];
@@ -26,5 +26,5 @@ async function protectRoute() {
    if(active.levelOfControl!=='controlled_by_this_extension'||active.value!==value)
      throw Error('privacy-not-active');
   }
- } catch(e) {await unprotectRoute(); throw e;}
+ } catch(e) {if(!locked)await unprotectRoute(); throw e;}
 }

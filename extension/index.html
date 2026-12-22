@@ -22,7 +22,8 @@
  </div>
  <div id="serverIsland"><div id="serverLine"><button id="serverCard" aria-expanded="false" aria-controls="configPicker" data-icon="server"><small id="serverLabel"></small><strong id="active" dir="auto"></strong><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round"><path d="M4 15L17 2l5 5L9 20l-6 1zM14 5l5 5"/></svg></button><div class="checks">
 <div class="check"><button id="probe" data-icon="pulse"><span id="probeLabel"></span><small id="measureMode" dir="ltr"></small></button></div>
-</div></div></div><div id="atlasMode"><b data-copy="mode"></b><div class="switch"><button data-choice="some" data-copy="selected"></button><button data-choice="all" data-copy="all"></button></div><small id="draft" hidden data-copy="draft"></small></div>
+</div></div></div><div class="card" id="guardBar" hidden><span data-icon="shield" role="status"><b id="guardStatus"></b></span><button id="retry"></button></div>
+ <div id="atlasMode"><b data-copy="mode"></b><div class="switch"><button data-choice="some" data-copy="selected"></button><button data-choice="all" data-copy="all"></button></div><small id="draft" hidden data-copy="draft"></small></div>
  <div id="desk"><div class="heading"><h2 data-copy="switch"></h2><select id="deskSub"></select></div><input type="search" id="search" autocomplete="off"><div id="results"></div></div>
  <button id="sites" data-icon="route"><b data-copy="rules"></b><span id="count"></span></button>
  <button id="mainAction"></button>
@@ -30,6 +31,10 @@
 </section>
  <section id="settings" hidden>
  <div class="scene"><h2 data-phrase="settings" data-icon="gear"></h2></div><div class="card appearance"><label><span data-copy="appearance"></span><select id="theme" dir="ltr"><option value="onyx">Onyx Focus · Ice Blue</option><option value="atlas">Terracotta Atlas</option><option value="indigo">Indigo Desk</option></select></label></div>
+ <div class="card" id="guardCard">
+  <div class="heading"><h2 data-icon="shield" id="guardName"></h2><button id="killSwitch" role="switch" aria-checked="false" aria-labelledby="guardName" aria-describedby="guardHint"></button></div>
+  <small id="guardHint"></small>
+ </div>
  <div class="card route">
 <div class="heading"><h2 data-icon="server" data-phrase="servers"></h2><button class="link" data-page="manage" id="manageLink">مدیریت</button></div>
 <div class="subline"><label>اشتراک<select id="subs"></select></label><button id="quick" data-icon="sync"></button></div><small id="last"></small>

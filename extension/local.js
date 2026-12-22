@@ -1,4 +1,4 @@
-let hostPort,seq=0,changing=false
+let hostPort,seq=0
 const waiting=new Map()
 function native(action,args={}){
  if(!hostPort){
@@ -9,6 +9,7 @@ function native(action,args={}){
    void chrome.runtime.lastError
    if(hostPort!==port)return
    hostPort=null
+   if(typeof loss==='function')loss('host')
    for(const cb of waiting.values())cb({error:'host'})
   })
  }

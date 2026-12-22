@@ -48,7 +48,7 @@ function paint(){
  if(!s)return
  const controlled=current?.levelOfControl===own
  const matched=controlled&&s.applied&&current.value?.pacScript?.data===s.applied
- const ok=matched&&health.startsWith(tr('متصل','Connected'))
+ const ok=matched&&(s.armed?s.phase==='live':health.startsWith(tr('متصل','Connected')))
  document.body.dataset.signal=ok?'on':controlled||s.applied?'warning':'off'
  if(controlled&&!matched)get('state').textContent=tr('مسیر تأیید نشد • ابتدا قطع کنید','Route unconfirmed • Disconnect first')
  const all=s.mode==='all'
@@ -74,6 +74,7 @@ function paint(){
  servers()
  ice.update(ok)
  panels()
+ guardUI(!!ok)
 }
 
 get('mapServer').onclick=()=>get('serverCard').click()
@@ -176,7 +177,7 @@ applyChoice.onclick=async()=>{
  if(live){health='';document.body.dataset.signal='waiting';ice.setProbe(null)}
  let result
  try{
-  result=await chrome.runtime.sendMessage({action:'choose',index:chosen,group:s.index,previous,live,updated:item.updated,startedAt:s.startedAt})
+  result=await chrome.runtime.sendMessage({action:'choose',revision:s.revision,index:chosen,group:s.index,previous,live,updated:item.updated,startedAt:s.startedAt})
   s=(await vault.get()).config
   render()
   if(draft&&s.applied){get('mode').value=draft[0];get('rules').value=draft[1];modeUI()}
