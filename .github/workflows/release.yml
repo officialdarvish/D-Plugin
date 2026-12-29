@@ -139,7 +139,7 @@ jobs:
         with:
           name: d-plugin-windows
           path: dist
-      - name: Register both hosts, verify their origin and perform a Windows upgrade and rollback
+      - name: Verify Windows host files by identity, test registration, upgrade and rollback
         shell: pwsh
         run: |
           $env:DPLUGIN_PACKAGE = (Get-Item dist/*-Portable-Windows-x64.zip).FullName

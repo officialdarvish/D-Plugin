@@ -31,7 +31,13 @@ with tempfile.TemporaryDirectory() as work:
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, key) as handle:
                 path = Path(winreg.QueryValue(handle, ""))
                 config = json.loads(path.read_text(encoding="utf-8-sig"))
-            assert path.parent == folder and Path(config["path"]).is_file()
+            # TEMP may use an 8.3 alias while PowerShell records the long path.
+            expected = folder / f"com.selectroute.{host}.json"
+            target = folder / ("engine/SelectRouteHost18.exe" if host == "engine" else "DPluginUpdater.exe")
+            assert path.samefile(expected), (path, expected)
+            assert Path(config["path"]).samefile(target), (config["path"], target)
+            assert config["name"] == f"com.selectroute.{host}.portable"
+            print(f"{host} registry and executable match {target.resolve()}")
             assert config["allowed_origins"] == ["chrome-extension://nfobdlmgipabklijkgafggfcjlkpaffg/"]
         exe = folder / "DPluginUpdater.exe"
         packet = dict(action="status", version=manifest["version"])
