@@ -49,7 +49,17 @@
 <section id="manage" hidden><div class="scene"><h2 data-phrase="subscriptions" data-icon="layers"></h2><b id="subCount"></b></div>
 <div class="card library"><div id="list"></div><div id="subscriptionTools" class="tools"><button id="refresh" data-icon="sync">به‌روزرسانی</button><button id="rename" data-icon="pen">تغییر نام</button><button id="remove" data-icon="trash">حذف</button></div></div>
 <details class="card" id="addbox"><summary data-icon="plus">اشتراک جدید</summary><div class="inside"><label>نام اشتراک (اختیاری)<input id="title" maxlength="60" placeholder="مثلاً سرورهای شخصی"></label><label>لینک استاندارد سنایی<input id="url" type="password" dir="ltr" placeholder="HTTPS ••••••••" autocomplete="off"></label><button class="primary" id="add" data-icon="plus">ذخیره و دریافت اشتراک</button><details class="fine"><summary data-phrase="privacy"></summary><small id="pairInfo"></small><small> افزودن و به‌روزرسانی، لینک را مستقیم به میزبان اشتراک می‌فرستد. لینک و اطلاعات ورود در این پروفایل با کلید محلی رمزگذاری و ذخیره می‌شوند. فقط اشتراک مورد اعتماد را وارد کن.</small></details></div></details>
+<details class="card" id="coreBox"><summary data-icon="server" id="coreTitle"></summary>
+ <div class="inside">
+  <label><span id="coreLabel"></span><select id="coreKind" dir="ltr"></select></label>
+  <small id="coreHint"></small>
+  <code id="corePath" dir="ltr"></code>
+  <small id="coreStatus" role="status"></small>
+  <div class="tools"><button id="coreCheck" data-icon="sync"></button><button id="coreAdd" class="primary" data-icon="plus" disabled></button></div>
+  <a id="coreGuide" href="https://github.com/officialdarvish/D-Plugin/blob/main/docs/CORES.md" rel="noopener noreferrer" target="_blank"></a>
+ </div>
+</details>
 </section>
 </main><output tabindex="0" id="msg" role="status"></output>
 <dialog id="modal"><form method="dialog"><h2 id="caption"></h2><input id="newName" maxlength="60" aria-label="نام جدید"><p id="question"></p><div class="tools"><button id="approve" value="ok">تأیید</button><button value="cancel" formnovalidate>انصراف</button></div></form></dialog>
-<script src="language.js"></script><script src="core.js"></script><script src="parser.js"></script><script src="ui.js"></script><script src="local.js"></script><script src="vault.js"></script><script src="themes.js"></script><script src="ice.js"></script><script src="panels.js"></script><script src="app.js"></script></body></html>
+<script src="language.js"></script><script src="core.js"></script><script src="parser.js"></script><script src="ui.js"></script><script src="local.js"></script><script src="vault.js"></script><script src="themes.js"></script><script src="ice.js"></script><script src="panels.js"></script><script src="engines.js"></script><script src="app.js"></script></body></html>

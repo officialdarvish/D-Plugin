@@ -33,7 +33,7 @@ async function update(url,index){
   return {error:reason,count:x.nodes.length}
  }finally{inFlight.delete(url)}
 }
-importScripts('core.js','local.js','privacy.js')
+importScripts('core.js','local.js','privacy.js','engine-worker.js')
 const prefs=chrome.proxy.settings
 async function transition(m){
  const {config:c}=await vault.get()
@@ -70,7 +70,7 @@ async function transition(m){
  let r, setNew=false
  try{await protectRoute()}catch{return {error:'privacy'}}
  try{
-  r=await native('start',{line:node.line})
+  r=await runNode(sub,node)
   if(r.error){if(!restoring)await unprotectRoute();return choosing?{error:r.error,retry:true}:r}
   const data=localPAC(c.mode,c.rules,r.port)
   setNew=true

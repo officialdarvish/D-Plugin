@@ -56,6 +56,7 @@ function ask(del){
 }
 
 function summary(x){
+ if(x?.localEngine)return tr('پروفایل محلی • ','Local profile • ')+engines[x.localEngine]
  if(!x)return ''
  return [x.error?reasonText(x.error):"",x.updated?tr('آخرین دریافت موفق ','Last updated ')+new Date(x.updated).toLocaleString(locale):!x.nodes.length?tr('در انتظار دریافت','Waiting for refresh'):''].filter(Boolean).join(' • ')
 }

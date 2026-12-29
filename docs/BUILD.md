@@ -14,27 +14,28 @@ From the repository root, with Python 3:
 python3 packaging/build.py store
 ```
 
-The generated `dist/D-Plugin-1.1.0-Store.zip` contains `manifest.json` at its root. It has no Chrome key, executable or installer. A Chrome Web Store submission is separate from building this ZIP.
+The generated `dist/D-Plugin-1.2.0-Store.zip` contains `manifest.json` at its root. It has no Chrome key, executable or installer. A Chrome Web Store submission is separate from building this ZIP.
 
 ## Windows x64 Portable archive
 
-For `v1.1.0`, use the existing, verified Xray and two bridge binaries. Supply the directory containing `xray.exe`, `SelectRouteHost17.exe` and the optional-for-rollback legacy binary `SelectRouteHost.exe` (required by the packaging command so the stock archive always includes rollback). This command verifies all three hashes before creating a ZIP. It does not download or run the binaries.
+Use Go 1.25.5 on Linux amd64. Create a clean engine directory outside the repository. Copy only `xray.exe` and the optional-for-rollback legacy `SelectRouteHost.exe` from the official v1.1.0 Portable archive into it. The stock package requires both. Build the new bridge and installer before running the packager.
 
 ```sh
-python3 packaging/build.py portable --engine-dir /path/to/verified/engine
+export GOOS=windows GOARCH=amd64 CGO_ENABLED=0
+go build -trimpath -buildvcs=false -ldflags '-s -w -X main.itemID=nfobdlmgipabklijkgafggfcjlkpaffg' -o "$ENGINE_DIR/SelectRouteHost18.exe" ./bridge
+go build -trimpath -buildvcs=false -ldflags '-s -w' -o "$ENGINE_DIR/DPluginCores.exe" ./packaging/cores
+python3 packaging/build.py portable --engine-dir "$ENGINE_DIR"
 ```
 
-Requires Python 3 and Git. Output is written to `dist/`. The binary checksums are listed in `packaging/portable/engine-sha256.json`. [Third-party material](../licenses/THIRD-PARTY.txt) includes the pinned Xray release and its source.
+Set `ENGINE_DIR` to that directory. The packager verifies all four hashes in `packaging/portable/engine-sha256.json`, applies the Portable patch in a temporary directory, verifies the Chrome ID and writes the archive under `dist/`. The standalone installer DPluginCores.exe retrieves only the selected SHA-256-pinned upstream releases from GitHub.
 
-To rebuild the current Portable bridge separately, use Go 1.27.5:
+## Optional clients, Android and tests
 
-```sh
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -buildvcs=false \
-  -ldflags '-s -w -X main.itemID=nfobdlmgipabklijkgafggfcjlkpaffg' \
-  -o /path/to/verified/engine/SelectRouteHost17.exe ./bridge
-```
+Use `python3 packaging/extras.py` from the repository root with Git and Go on PATH for the separate optional package. This requires network access to the pinned upstream repositories and Go modules. It includes the corresponding sources and vendored dependencies. See [the adapter notes](../adapters/README.md).
 
-The Portable archive checks against the already verified release binaries, not an arbitrary rebuild. The current source does not build the historical rollback binary; keep the validated file from the earlier Portable package.
+Build Android 11+ using `gradle -p android :ikev2:assembleRelease` with Gradle 8.9, JDK 17 and Android SDK 35. This validates an unsigned build. No signing material is stored here.
+
+Run `go test ./...` at the root and in each adapter module, plus `node --test tests/*.test.cjs`. Set `DPLUGIN_TEST_ENGINE_DIR` to the absolute path of a directory containing sing-box for additional tests. For local Linux smoke checks build the host as `bridge` beside Xray and any optional test clients, then run `python3 tests/smoke.py /path/to/engine`. These checks use synthetic loopback endpoints.
 
 ## Standalone Windows companion
 

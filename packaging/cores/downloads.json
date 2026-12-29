@@ -1,0 +1,52 @@
+{
+  "juicity": {
+    "files": {
+      "juicity-client.exe": "juicity-client.exe"
+    },
+    "sha256": "d4b7b5c6cd18ef62fe31e899dd32cdc1b64be5492e867203658c85b7095359d2",
+    "url": "https://github.com/juicity/juicity/releases/download/v0.5.0/juicity-windows-x86_64.zip"
+  },
+  "mieru": {
+    "files": {
+      "mieru.exe": "mieru.exe"
+    },
+    "sha256": "58a0274896bae9878b96a7c5065e38653e7afe7c4824643e2bf597b1f4392a42",
+    "url": "https://github.com/enfein/mieru/releases/download/v3.41.0/mieru_3.41.0_windows_amd64.zip"
+  },
+  "mihomo": {
+    "files": {
+      "mihomo-windows-amd64-compatible.exe": "mihomo.exe"
+    },
+    "sha256": "db4f54de11ebc2e8dcfeb1fe5bee722a4cdcafe66c5f79fc652a55ad98911609",
+    "url": "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-windows-amd64-compatible-v1.19.36.zip"
+  },
+  "naiveproxy": {
+    "files": {
+      "naiveproxy-v154.0.8037.49-5-win-x64/naive.exe": "naive.exe"
+    },
+    "sha256": "36d14c117ed052c8d04d10a30db083423ad4e423c012c2ef2ca7286ec06afbbc",
+    "url": "https://github.com/klzgrad/naiveproxy/releases/download/v154.0.8037.49-5/naiveproxy-v154.0.8037.49-5-win-x64.zip"
+  },
+  "sing-box": {
+    "files": {
+      "sing-box-1.14.12-windows-amd64/libcronet.dll": "libcronet.dll",
+      "sing-box-1.14.12-windows-amd64/sing-box.exe": "sing-box.exe"
+    },
+    "sha256": "9ac21f14aa2b5e7c9f93109959403fcdbce16932af774e134c34f0ee0da89a47",
+    "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.12/sing-box-1.14.12-windows-amd64.zip"
+  },
+  "slipstream-rust": {
+    "files": {
+      "slipstream-client.exe": "slipstream-client.exe"
+    },
+    "sha256": "7efc45bafab08aebacba10aa19562793de29dcd67e89f75ce8a3942b8da1e59e",
+    "url": "https://github.com/Mygod/slipstream-rust/releases/download/v0.1.1/slipstream-windows-x86_64.zip"
+  },
+  "usque": {
+    "files": {
+      "usque.exe": "usque.exe"
+    },
+    "sha256": "0d0f9d9083386a3e73922839d9ade8bcdd1347d12534a5b944e1850865484dd3",
+    "url": "https://github.com/Diniboy1123/usque/releases/download/v5.0.0/usque_5.0.0_windows_amd64.zip"
+  }
+}

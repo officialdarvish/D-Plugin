@@ -9,3 +9,9 @@ __pycache__/
 *.zip
 com.selectroute.engine.json
 com.selectroute.engine.portable.json
+android/.gradle/
+android/**/build/
+android/local.properties
+android/.idea/
+*.keystore
+*.jks

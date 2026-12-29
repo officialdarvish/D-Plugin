@@ -12,6 +12,12 @@
 - 🔌 Import HTTPS subscriptions in plain text or Base64. Tested formats include VLESS and VLESS Encryption, VMess, Trojan, Shadowsocks / 2022, HTTP(S) CONNECT and SOCKS5. Not every protocol or transport combination is supported.
 - 🎨 Persian and English interfaces with Onyx Ice Blue, Terracotta Atlas and Indigo Desk.
 
+## Local core profiles · 1.2.0
+
+Use **Subscriptions → Add a local core** with Bridge 1.8 on Windows. The standard HTTPS subscription flow still uses Xray-core. The new library lists local profiles for sing-box, mihomo (Clash Meta), Brook, AmneziaWG, Mieru, Juicity, Usque, NaiveProxy, Tor, Snowflake, DNSTT, NoizDNS, Slipstream, OpenVPN, OpenConnect and SSTP. Some clients require separate installation. The existing Windows VPN options can affect system traffic outside Chrome. The minivpn adapter is research only.
+
+[Profile formats and installation](docs/CORES.md) · [Android IKEv2/IPsec module](https://github.com/officialdarvish/D-Plugin/tree/v1.2.0/android) (separate source, Android 11+).
+
 ## Kill Switch · 1.1.0
 
 Enable **Settings → Kill Switch** to use All Chrome. Standby permits normal browsing until Connect. If already connected, enabling it reconnects. During connection and server changes a persistent browser rule blocks supported web requests. Only a verified mandatory SOCKS5 route with no DIRECT fallback receives a session exception. A failed check blocks browsing until recovery. Use **Reconnect** to retry now. **Disconnect** releases the block until your next connection. Turning the switch off also restores the previous routing mode and preserves your site list.
@@ -27,7 +33,7 @@ This covers eligible web traffic in the regular profile only. DNR cannot disting
 3. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the inner `SelectRoute` folder containing `manifest.json`.
 4. In D Plugin, check the bridge under Settings and add an HTTPS subscription from a provider you trust.
 
-**Updating from 1.0.0 or previews 1.6/1.7?** Disconnect, close Chrome and back up your installation folder. Replace its contents in place, run the new setup script, then click **Reload** in the same Chrome profile. Don't uninstall the extension. Accept the new permissions when prompted. Preview builds use a different version sequence. [Details and rollback](docs/install/portable-fa.txt).
+**Updating from 1.1.0, 1.0.0 or previews 1.6/1.7?** Disconnect, close Chrome and back up your installation folder. Replace its contents in place, run the new setup script, then click **Reload** in the same Chrome profile. Don't uninstall the extension. Accept the new permissions when prompted. Preview builds use a different version sequence. [Details and rollback](docs/install/portable-fa.txt).
 
 **Test scope:** Local Linux routing and simulated extension APIs were tested. Full Chrome enforcement remains unverified. Real Windows installation, production servers, and DNS/WebRTC leak testing are not verified. Windows binaries are not digitally signed.
 

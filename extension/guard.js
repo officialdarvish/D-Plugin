@@ -70,7 +70,7 @@ async function protect(c){
   try{await protectRoute(true)}catch{throw Error('privacy')}
   if(!node||sub.expiry&&sub.expiry*1000<=Date.now())throw Error('expired')
   const token=epoch
-  const r=await native('start',{line:node.line})
+  const r=await runNode(sub,node)
   if(r.error)throw Error(r.error)
   const data=localPAC('all','',r.port)
   await setPAC(data)
@@ -145,7 +145,12 @@ async function dispatch(m){
   if(c.armed&&c.phase!=='live')return {error:'busy'}
   return c.armed?audit(c):native('probe')
  }
- if(action==='ping')return c.armed||c.applied?{error:'busy'}:native('ping',{lines:m.lines})
+ if(action==='cores')return coreRequest('cores')
+ if(action==='ping'){
+  const group=c.list[c.index]
+  if(c.armed||c.applied||!group||(c.revision||0)!==(m.revision||0)||!Number.isInteger(m.index)||!group.nodes[m.index])return {error:'busy'}
+  return runNode(group,group.nodes[m.index],true)
+ }
  if((m.revision||0)!==(c.revision||0))return {error:'busy'}
  c.revision=(c.revision||0)+1
  if(action==='disable'&&!c.kill)return {error:'busy'}

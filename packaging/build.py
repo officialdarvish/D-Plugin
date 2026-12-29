@@ -56,6 +56,7 @@ def copy_docs(target, version):
             contents = contents.replace(old, new)
         (target / name).write_text(contents, encoding="utf-8")
     (target / "docs" / "images").mkdir(parents=True)
+    shutil.copyfile(ROOT / "docs/CORES.md", target / "docs/CORES.md")
     shutil.copyfile(ROOT / "docs/images/d-plugin-onyx.webp", target / "docs/images/d-plugin-onyx.webp")
     shutil.copyfile(ROOT / "docs/install/portable-fa.txt", target / "README-FA.txt")
     shutil.copyfile(ROOT / "licenses/THIRD-PARTY.txt", target / "THIRD-PARTY.txt")
@@ -80,13 +81,13 @@ def build_portable(stage, engine_dir, version):
     (stage / "engine").mkdir()
     shutil.copyfile(ROOT / "licenses/Xray-MPL-2.0.txt", stage / "engine/LICENSE")
     binary_hashes = json.loads((PORTABLE / "engine-sha256.json").read_text(encoding="utf-8"))
-    if set(binary_hashes) != {"xray.exe", "SelectRouteHost.exe", "SelectRouteHost17.exe"}:
+    if set(binary_hashes) != {"xray.exe", "SelectRouteHost.exe", "SelectRouteHost18.exe", "DPluginCores.exe"}:
         raise ValueError("Portable binary inventory is incomplete")
     for name, expected in binary_hashes.items():
         src = engine_dir / name
         if not src.is_file() or sha256(src) != expected:
             raise ValueError(f"Missing file or checksum mismatch: {name}")
-        target = stage / "engine" / name
+        target = stage / name if name == "DPluginCores.exe" else stage / "engine" / name
         shutil.copyfile(src, target)
         if sha256(target) != expected:
             raise ValueError(f"Checksum changed during packaging: {name}")
@@ -97,7 +98,7 @@ def build_portable(stage, engine_dir, version):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("variant", choices=("store", "portable"))
-    parser.add_argument("--engine-dir", type=Path, help="directory with the three verified Portable executables")
+    parser.add_argument("--engine-dir", type=Path, help="directory with the four verified Portable executables")
     parser.add_argument("--output", type=Path, default=ROOT / "dist", help="destination directory for the ZIP")
     args = parser.parse_args()
     if args.variant == "portable" and args.engine_dir is None:

@@ -75,6 +75,7 @@ function paint(){
  ice.update(ok)
  panels()
  guardUI(!!ok)
+ paintCore()
 }
 
 get('mapServer').onclick=()=>get('serverCard').click()

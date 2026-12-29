@@ -1,0 +1,143 @@
+name: D Plugin 1.2.0
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/release-1.2.0.yml
+      - docs/releases/v1.2.0.md
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: d-plugin-release-1-2-0
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.5'
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test clients and extension
+        run: |
+          set -euo pipefail
+          test "$(node -p "require('./extension/manifest.json').version")" = 1.2.0
+          for script in extension/*.js; do node --check "$script"; done
+          node --test tests/*.test.cjs
+          go test ./...
+          go vet ./...
+          for mod in adapters/brook adapters/minivpn; do
+            (cd "$mod" && go test ./... && go mod verify)
+          done
+      - name: Verify the previous release before reusing Xray and the rollback host
+        run: |
+          set -euo pipefail
+          curl --retry 3 --fail --location --silent --show-error https://github.com/officialdarvish/D-Plugin/releases/download/v1.1.0/D-Plugin-1.1.0-Portable-Windows-x64.zip -o "$RUNNER_TEMP/base.zip"
+          echo "755e9f784dc46dede1cb156eefcd47c14b7b0286d98ec9a4255d94c8e54a9ee4  $RUNNER_TEMP/base.zip" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/engine"
+          unzip -j "$RUNNER_TEMP/base.zip" '*/engine/xray.exe' '*/engine/SelectRouteHost.exe' -d "$RUNNER_TEMP/engine"
+      - name: Rebuild Windows host and installer, verify pins and package
+        run: |
+          set -euo pipefail
+          export GOOS=windows GOARCH=amd64 CGO_ENABLED=0
+          go build -trimpath -buildvcs=false -ldflags '-s -w -X main.itemID=nfobdlmgipabklijkgafggfcjlkpaffg' -o "$RUNNER_TEMP/engine/SelectRouteHost18.exe" ./bridge
+          go build -trimpath -buildvcs=false -ldflags '-s -w' -o "$RUNNER_TEMP/engine/DPluginCores.exe" ./packaging/cores
+          python3 packaging/build.py portable --engine-dir "$RUNNER_TEMP/engine"
+          python3 packaging/build.py store
+          mv dist/D-Plugin-1.2.0-Store.zip dist/D-Plugin-1.2.0-Extension.zip
+      - name: Package independent optional clients with corresponding sources
+        run: |
+          set -euo pipefail
+          python3 packaging/extras.py
+          git archive --prefix=D-Plugin-1.2.0/ --output=dist/D-Plugin-1.2.0-Source.zip HEAD
+          cd dist
+          for zip in *.zip; do unzip -tq "$zip"; done
+          sha256sum *.zip > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: d-plugin-windows
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.5'
+          cache: false
+      - name: Check Windows startup, sing-box SOCKS5 handshake and CSTP configuration
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:DPLUGIN_TEST_ENGINE_DIR = Join-Path $env:RUNNER_TEMP 'engine'
+          New-Item -ItemType Directory -Force $env:DPLUGIN_TEST_ENGINE_DIR | Out-Null
+          $installer = Join-Path $env:RUNNER_TEMP 'DPluginCores.exe'
+          go build -trimpath -buildvcs=false -o $installer ./packaging/cores
+          if ($LASTEXITCODE) { exit 1 }
+          & $installer sing-box
+          if ($LASTEXITCODE) { exit 1 }
+          go test -v ./bridge
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Compile the standalone Android module
+        run: gradle --no-daemon -p android :ikev2:assembleRelease
+
+  release:
+    needs: [package, windows, android]
+    if: github.repository == 'officialdarvish/D-Plugin' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: d-plugin-windows
+          path: dist
+      - name: Publish the tested commit once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum --check SHA256SUMS.txt)
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          if gh release view v1.2.0 >/dev/null 2>&1; then
+            echo "v1.2.0 already published. Leaving it unchanged."
+            exit 0
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.2.0" >/dev/null 2>&1; then
+            echo "Refusing to reuse an existing tag."
+            exit 1
+          fi
+          gh release create v1.2.0 dist/*.zip dist/SHA256SUMS.txt --target "$GITHUB_SHA" --title "D Plugin 1.2.0 · Local cores and Android IKEv2" --notes-file docs/releases/v1.2.0.md

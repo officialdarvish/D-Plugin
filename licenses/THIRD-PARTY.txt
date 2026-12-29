@@ -9,3 +9,7 @@ The Windows build of SelectRoute uses the Go standard library, see licenses/Go-B
 
 Lora font is distributed under the SIL Open Font License 1.1.
 See extension/Lora-OFL.txt (SelectRoute/Lora-OFL.txt in the Portable archive).
+
+Version 1.2.0
+DPluginCores.exe downloads selected clients from the original release locations listed in packaging/cores/downloads.json. Their own distribution and licensing terms apply. These upstream clients are not embedded in Portable. Tor Expert Bundle is separately distributed by the Tor Project.
+The independent Optional Clients archive includes source, dependency notices and applicable licenses. See adapters/README.md in the repository or README.md in that archive. The main extension's ownership notice does not override those terms.

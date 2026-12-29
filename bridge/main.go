@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"net"
-
 	"net/url"
 	"os"
 	"os/exec"
@@ -16,7 +15,6 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
-
 	"time"
 )
 
@@ -258,45 +256,73 @@ func start(line string) M {
 	if out == nil {
 		return M{"error": "unsupported"}
 	}
-	stop()
+	return launch(engineRoot(), func(p int) (plan, string) { return xrayPlan(out, p), "" })
+}
+
+func startProfile(key, id string, experimental bool) M {
+	if key == "minivpn" && !experimental {
+		return M{"error": "research"}
+	}
+	root := engineRoot()
+	return launch(root, func(p int) (plan, string) { return prepare(root, profilesRoot(), key, id, p) })
+}
+
+func launch(root string, build func(int) (plan, string)) M {
 	listener, err := net.Listen("tcp4", "127.0.0.1:0")
 	if err != nil {
 		return M{"error": "port"}
 	}
-	port = listener.Addr().(*net.TCPAddr).Port
-	data, _ := json.Marshal(M{"log": M{"loglevel": "none"}, "inbounds": []M{{"listen": "127.0.0.1", "port": port, "protocol": "socks", "settings": M{"auth": "noauth", "udp": false}}}, "outbounds": []M{out}})
-	self, _ := os.Executable()
-	name := "xray"
-	if runtime.GOOS == "windows" {
-		name += ".exe"
+	defer listener.Close()
+	random := listener.Addr().(*net.TCPAddr).Port
+	spec, problem := build(random)
+	if problem != "" {
+		return M{"error": problem}
 	}
-	cmd := exec.Command(filepath.Join(filepath.Dir(self), name), "run", "-format", "json", "-c", "stdin:")
-	cmd.Stdin = bytes.NewReader(data)
+	if root == "" || !filepath.IsAbs(root) {
+		return M{"error": "engine"}
+	}
+	stop()
+	if spec.bind != random {
+		fixed, e := net.Listen("tcp4", "127.0.0.1:"+strconv.Itoa(spec.bind))
+		if e != nil {
+			return M{"error": "port"}
+		}
+		fixed.Close()
+	}
+	cmd := exec.Command(filepath.Join(root, executable(spec.binary)), spec.args...)
+	cmd.Dir = root
+	cmd.Stdin = bytes.NewReader(spec.input)
+	if len(spec.env) > 0 {
+		for _, kv := range os.Environ() {
+			if !strings.HasPrefix(strings.ToUpper(kv), "MIERU_CONFIG_") {
+				cmd.Env = append(cmd.Env, kv)
+			}
+		}
+		cmd.Env = append(cmd.Env, spec.env...)
+	}
 	hide(cmd)
 	listener.Close()
 	if cmd.Start() != nil {
 		return M{"error": "engine"}
 	}
 	child = cmd
+	port = spec.bind
 	done = make(chan struct{})
 	go func(ch chan struct{}) { cmd.Wait(); close(ch) }(done)
-	for i := 0; i < 80; i++ {
-		time.Sleep(50 * time.Millisecond)
-		if !running() {
-			break
+	until := time.Now().Add(18 * time.Second)
+	for running() && time.Now().Before(until) {
+		if socksReady(port) && running() {
+			return M{"port": port}
 		}
-		if c, e := net.DialTimeout("tcp", fmt.Sprintf("127.0.0.1:%d", port), 200*time.Millisecond); e == nil {
-			c.Close()
-			time.Sleep(80 * time.Millisecond)
-			if running() {
-				return M{"port": port}
-			}
-			break
+		select {
+		case <-done:
+		case <-time.After(100 * time.Millisecond):
 		}
 	}
 	stop()
 	return M{"error": "config"}
 }
+
 func main() {
 	if len(os.Args) < 2 || !trustedOrigin(os.Args[1]) {
 		return
@@ -312,15 +338,30 @@ func main() {
 			return
 		}
 		var req struct {
-			Action, Line string
-			Lines        []string
-			ID           int
+			Action, Line, Engine, Profile string
+			Experimental                  bool
+			Lines                         []string
+			ID                            int
 		}
 		if json.Unmarshal(b, &req) != nil {
 			return
 		}
 		var res M
 		switch req.Action {
+		case "cores":
+			res = inventory(engineRoot(), profilesRoot())
+		case "startProfile":
+			res = startProfile(req.Engine, req.Profile, req.Experimental)
+		case "pingProfile":
+			if running() {
+				res = M{"error": "busy"}
+			} else {
+				res = startProfile(req.Engine, req.Profile, req.Experimental)
+				if res["error"] == nil {
+					res = probe()
+					stop()
+				}
+			}
 		case "start":
 			res = start(req.Line)
 		case "ping":
@@ -331,7 +372,7 @@ func main() {
 			stop()
 			res = M{"ok": true}
 		case "status":
-			res = M{"running": running(), "port": port, "mode": probeMode, "vlessEncryption": true, "bridgeVersion": "1.7.0"}
+			res = M{"running": running(), "port": port, "mode": probeMode, "vlessEncryption": true, "bridgeVersion": "1.8.0", "localProfiles": true}
 		default:
 			return
 		}

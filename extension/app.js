@@ -96,6 +96,14 @@ async function importSub(update){
 }
 const need17=tr('برای پشتیبانی از این سرور، Setup-Portable.cmd نسخهٔ ۱.۷ را اجرا و کروم را دوباره باز کنید.','This server needs Bridge 1.7. Run Setup-Portable.cmd and restart Chrome.')
 const issues={guard:tr('مسدودسازی تأیید نشد. مجوزها را بررسی کنید.','Block unconfirmed. Check permissions.'),upgrade:need17,privacy:tr('مرورگر اجازهٔ محدودکردن پیش‌بینی شبکه و WebRTC را نداد. افزونه یا سیاست دیگری ممکن است کنترل را در اختیار داشته باشد.','Chrome could not restrict network prediction and WebRTC. Check other extensions or policies.'), 'privacy-clear':tr('مسیر Chrome قطع شد اما بازیابی بعضی تنظیمات حریم خصوصی تأیید نشد. افزونه را غیرفعال کن.','Route cleared. Privacy restoration unconfirmed. Disable the extension.'),host:tr('رابط ویندوز پیدا نشد. نصب رابط ویندوز و تطابق شناسهٔ فروشگاه را بررسی کن.','Check the Windows Bridge installation and extension ID, then retry.'),engine:tr('اجرای xray.exe ناموفق بود','Could not start xray.exe'),config:tr('هسته کانفیگ را نپذیرفت. پارامترها و نسخهٔ هسته را بررسی کن.','Engine rejected configuration. Check settings and engine version.'),unsupported:tr('این ترکیب پروتکل یا انتقال پشتیبانی نمی‌شود','Unsupported protocol or transport'),control:tr('مرورگر کنترل مسیر را نپذیرفت','Chrome denied route control'),expired:tr('سرور موجود نیست یا اشتراک منقضی شده','Server missing or subscription expired'),probe:tr('آزمون HTTPS موفق نبود. تنظیم مسیر حفظ شده است.','HTTPS test failed. Route retained.'),stopped:tr('هسته متوقف است. قطع و دوباره وصل کن.','Engine stopped. Disconnect and reconnect.'),busy:tr('درخواست قبلی هنوز تمام نشده','Previous request still running'),timeout:tr('مهلت ارتباط با هسته پایان یافت','Engine timed out'),port:tr('پورت داخلی آماده نیست','Local port unavailable')}
+Object.assign(issues,{
+ engine:tr('اجرای هسته ناموفق بود','Could not start the selected core'),
+ profile:tr('پروفایل محلی پیدا نشد یا معتبر نیست. راهنمای قالب فایل را ببینید.','Local profile missing or invalid. Check the file format guide.'),
+ adapter:tr('اتصال ویندوز یا نشانی تنظیم‌شده فعال نیست.','Windows adapter or configured address is offline.'),
+ research:tr('تأیید استفادهٔ پژوهشی لازم است.','Research use must be confirmed.'),
+ upgradeCore:tr('رابط ۱.۸ لازم است. نسخهٔ جدید را نصب و کروم را دوباره باز کنید.','Install Bridge 1.8 and restart Chrome.'),
+ missingCore:tr('فایل اجرایی هسته یا وابستگی آن نصب نشده است.','Install the core executable and its dependencies.')
+})
 async function call(action,args={}){
  const r=await chrome.runtime.sendMessage({action,revision:s.revision,...args})
  requireOK(r&&!r.error,issues[r?.error]||tr('پاسخ هسته معتبر نیست','Invalid engine response'))
@@ -135,7 +143,7 @@ async function measureList(){
  requireOK(ready.mode===method,upgrade)
  requireOK(!ready.running&&!s.applied,issues.busy)
  requireOK(ready.vlessEncryption||!x.nodes.some(n=>needsNewHost(n.line)),need17)
- if(!confirm(tr('برای انتخاب سریع‌ترین سرور، هر سرور جداگانه با Xray و دو درخواست HEAD به example.com بررسی می‌شود. سرورهای اشتراک می‌توانند IP شما و سایت آزمون IP خروجی را ببینند. ادامه می‌دهید؟','Test each server in turn using Xray and two HEAD requests to example.com? Servers see your IP and the test site sees the exit IP. The fastest successful server will be selected.')))return
+ if(!confirm(tr('برای انتخاب سریع‌ترین سرور، هر سرور جداگانه با هستهٔ انتخابی و دو درخواست HEAD به example.com بررسی می‌شود. سرورهای اشتراک می‌توانند IP شما و سایت آزمون IP خروجی را ببینند. ادامه می‌دهید؟','Test each server in turn using the selected core and two HEAD requests to example.com? Servers see your IP and the test site sees the exit IP. The fastest successful server will be selected.')))return
  if(!allowTransport(x.nodes))return
  stopBatch=false
  const stop=$('stopBatch'),times=[]
@@ -145,8 +153,8 @@ async function measureList(){
   for(const node of x.nodes){
    if(stopBatch)break
    $('progress').textContent=tr('سنجش سرور ','Testing ')+(times.length+1)+' / '+x.nodes.length
-   const r=await chrome.runtime.sendMessage({action:'ping',lines:[node.line]})
-   if(!r||['host','timeout','busy','engine'].includes(r.error))throw new DisplayError(issues[r?.error]||issues.host)
+   const r=await chrome.runtime.sendMessage({action:'ping',revision:s.revision,index:times.length})
+   if(!r||['host','timeout','busy','engine','upgradeCore','missingCore','research'].includes(r.error))throw new DisplayError(issues[r?.error]||issues.host)
    if(!r.error&&r.mode!==method)throw new DisplayError(upgrade)
    times.push(validSample(r)?r.ms:-1)
   }
@@ -179,7 +187,7 @@ function allowTransport(nodes){
 async function connect(){
  if(!allowTransport([sub()?.nodes[get('nodes').selectedIndex]||{}]))return
  const {rules}=route()
- if(!confirm(tr('با اتصال، مقصدها و ترافیک مشمول به Xray محلی و سرور انتخابی سپرده می‌شوند. تنظیمات پروکسی، پیش‌بینی شبکه و WebRTC این پروفایل تا قطع دستی تغییر می‌کنند. هنگام اجرای دوباره، تلاش برای اتصال تکرار می‌شود. ادامه می‌دهی؟','Selected traffic and destinations will pass through local Xray and your server. Profile proxy, network prediction and WebRTC settings change until manual disconnect. Chrome will retry on restart. Continue?')))return
+ if(!confirm(tr('با اتصال، مقصدها و ترافیک مشمول به هستهٔ محلی و سرور انتخابی سپرده می‌شوند. تنظیمات پروکسی، پیش‌بینی شبکه و WebRTC این پروفایل تا قطع دستی تغییر می‌کنند. هنگام اجرای دوباره، تلاش برای اتصال تکرار می‌شود. ادامه می‌دهی؟','Selected traffic and destinations will pass through the selected local core and your server. Profile proxy, network prediction and WebRTC settings change until manual disconnect. Chrome will retry on restart. Continue?')))return
  Object.assign(s,{rules,mode:$('mode').value,index:+$('subs').value})
  sub().index=+$('nodes').value
  if(!s.kill)await save()
@@ -225,6 +233,7 @@ function guardUI(ok){
  }
 }
 const actions={
+ coreCheck:inspectCores,coreAdd:()=>addCore(),
  async killSwitch(){
   const warning=s.kill?
    tr('قطع اضطراری خاموش و اتصال قطع می‌شود. حالت قبلی برمی‌گردد و مرور مستقیم ممکن می‌شود. ادامه می‌دهید؟','Turn off Kill Switch, disconnect and restore the previous mode? Direct browsing may resume.'):
@@ -239,6 +248,7 @@ const actions={
  const r=await call('status')
  requireOK(r.mode===method,upgrade)
  requireOK(r.vlessEncryption||!s.list.some(x=>x.nodes.some(n=>needsNewHost(n.line))),need17)
+ if(r.localProfiles)return tr('رابط ۱.۸ آماده است','Bridge 1.8 ready')
  if(r.vlessEncryption)return tr('رابط ۱.۷ آماده است','Bridge 1.7 ready')
  return r.running?tr('هسته در حال اجراست','Engine running'):tr('رابط ویندوز آماده است. هسته هنگام اتصال اجرا می‌شود.','Windows Bridge ready. Engine starts on connection.')
  },
@@ -247,7 +257,7 @@ const actions={
  if(s.armed&&!confirm(tr('قطع دستی، مسدودسازی را تا اتصال بعدی برمی‌دارد. مرور عادی ممکن است مستقیم باشد. ادامه می‌دهید؟','Disconnect and unblock until the next connection? Browsing may go direct.')))return
  health='';await call('off');s=(await vault.get()).config;return tr('مسیر Chrome بازیابی شد','Chrome routing restored')},
  apply:applyRules,
- add:()=>importSub(false),refresh:()=>importSub(true),connect,probe,
+ add:()=>importSub(false),refresh:()=>sub()?.localEngine?addCore(true):importSub(true),connect,probe,
  async remove(){if(sub()&&await ask(true)){s.list.splice(s.index,1);s.index=Math.max(0,s.index-1);await save();render();return tr('اشتراک حذف شد','Subscription removed')}},
  async rename(){if(sub()&&await ask(false)){const name=$('newName').value.trim();requireOK(name,tr('نام نمی‌تواند خالی باشد','Enter a name'));sub().name=name.slice(0,60);await save();render();return tr('نام ذخیره شد','Name saved')}},
  open:()=>chrome.runtime.openOptionsPage()
@@ -306,6 +316,7 @@ async function init(){
  }
 }
 if(proxy){
+setupEngines()
 proxy.onChange.addListener(()=>{if(s&&!busy){health='';$('msg').textContent='';state()}})
 vault.events.onmessage=async()=>{
  if(busy||editing)return
