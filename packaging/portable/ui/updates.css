@@ -1,0 +1,23 @@
+body .up-bar:not([hidden]),body .up-panel .up-line:not([hidden]){
+ display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap
+}
+body .up-bar:not([hidden]){
+ margin:0 0 7px;border-radius:12px;padding:5px 9px;background:var(--card);
+ border:1px solid var(--accent);font-size:12px;flex:none
+}
+body .up-bar b{color:var(--accent);flex:1}
+body .up-bar button{font-size:12px;min-height:27px;padding:4px 8px}
+body[data-page=settings] .up-bar:not([hidden]){display:none}
+body #settings .up-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+body #settings .up-panel :is(h2,small,summary,label){margin:0}
+body #settings .up-panel :is(small,a){font-size:12px;line-height:1.75;overflow-wrap:anywhere}
+body #settings .up-panel :is(details,.up-history){display:grid;gap:8px}
+body #settings .up-panel summary{cursor:pointer;padding:7px 0;border-top:1px solid var(--border)}
+body #settings .up-panel label{display:flex;align-items:center;gap:8px;justify-content:flex-start;font-size:13px;font-weight:400;padding:4px 0}
+body #settings .up-panel input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);margin:0;flex-shrink:0;appearance:auto}
+body #settings .up-panel .up-version{color:var(--accent);font-size:13px;font-weight:700}
+body #settings .up-panel .up-error{color:var(--warn)}
+body #settings .up-panel select{width:auto;flex:1}
+body #settings .up-panel button{height:auto;white-space:normal;line-height:1.55}
+body #settings .up-panel progress{width:100%;height:8px;accent-color:var(--accent)}
+body #settings .up-panel [hidden],body .up-bar[hidden]{display:none!important}

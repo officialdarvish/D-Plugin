@@ -12,11 +12,17 @@
 - 🔌 Import HTTPS subscriptions in plain text or Base64. Tested formats include VLESS and VLESS Encryption, VMess, Trojan, Shadowsocks / 2022, HTTP(S) CONNECT and SOCKS5. Not every protocol or transport combination is supported.
 - 🎨 Persian and English interfaces with Onyx Ice Blue, Terracotta Atlas and Indigo Desk.
 
+## Portable updates · 1.3.0
+
+Open **Settings → App updates**. Portable checks GitHub Releases on startup and every six hours. A badge and an in-app notice show new versions. Desktop notifications, background downloads and pre-releases are opt-in. You can postpone for a day or check manually. GitHub requests come from Windows outside Chrome routing and reveal the requesting IP. Turn off automatic checks if needed.
+
+**Download & install** verifies the release workflow identity and SHA-256, backs up changed files and installs in the same directory. With an active route, installation waits for manual disconnect. Chrome reloads the unpacked extension. Use **Preferences and history** for the last application rollback. Keep the .updates directory. Installed clients can separately be reset to the vetted builds in this release. The Chrome Store variant uses Chrome’s own updates.
+
 ## Local core profiles · 1.2.0
 
 Use **Subscriptions → Add a local core** with Bridge 1.8 on Windows. The standard HTTPS subscription flow still uses Xray-core. The new library lists local profiles for sing-box, mihomo (Clash Meta), Brook, AmneziaWG, Mieru, Juicity, Usque, NaiveProxy, Tor, Snowflake, DNSTT, NoizDNS, Slipstream, OpenVPN, OpenConnect and SSTP. Some clients require separate installation. The existing Windows VPN options can affect system traffic outside Chrome. The minivpn adapter is research only.
 
-[Profile formats and installation](docs/CORES.md) · [Android IKEv2/IPsec module](https://github.com/officialdarvish/D-Plugin/tree/v1.2.0/android) (separate source, Android 11+).
+[Profile formats and installation](docs/CORES.md) · [Android IKEv2/IPsec module](https://github.com/officialdarvish/D-Plugin/tree/v1.3.0/android) (separate source, Android 11+).
 
 ## Kill Switch · 1.1.0
 
@@ -33,7 +39,7 @@ This covers eligible web traffic in the regular profile only. DNR cannot disting
 3. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the inner `SelectRoute` folder containing `manifest.json`.
 4. In D Plugin, check the bridge under Settings and add an HTTPS subscription from a provider you trust.
 
-**Updating from 1.1.0, 1.0.0 or previews 1.6/1.7?** Disconnect, close Chrome and back up your installation folder. Replace its contents in place, run the new setup script, then click **Reload** in the same Chrome profile. Don't uninstall the extension. Accept the new permissions when prompted. Preview builds use a different version sequence. [Details and rollback](docs/install/portable-fa.txt).
+**Updating from 1.2.0, 1.1.0, 1.0.0 or previews 1.6/1.7?** Disconnect, close Chrome and back up your installation folder. Replace its contents in place, run the new setup script, then click **Reload** in the same Chrome profile. Don't uninstall the extension. Accept the new permissions when prompted. Preview builds use a different version sequence. [Details and rollback](docs/install/portable-fa.txt).
 
 **Test scope:** Local Linux routing and simulated extension APIs were tested. Full Chrome enforcement remains unverified. Real Windows installation, production servers, and DNS/WebRTC leak testing are not verified. Windows binaries are not digitally signed.
 

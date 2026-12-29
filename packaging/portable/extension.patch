@@ -46,8 +46,8 @@
 @@ -33,4 +33,5 @@
    "description": "Route selected sites or all eligible Chrome requests • مسیریابی سایت‌های منتخب یا کل مرورگر",
    "incognito": "not_allowed",
--  "version_name": "1.2.0"
-+  "version_name": "1.2.0 Portable",
+-  "version_name": "1.3.0"
++  "version_name": "1.3.0 Portable",
 +  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwmiQZ4qZjwL62Ako3gfH38uIPHnNYJqMGbTMl6Oi5lZzw6Wof+YPdhDltUf5rLtCejXWebl5NWz0Q9uzvTrIesOfvIq1Q1YsLhvB7/lm5lolroBdN0NqyLoGX5PvxiI4kQLW7Wzgetpup5q51ke0aV3oeKI8Bhu3lHXQAXZk6xi3dzkvTOhxlt9hYb6bJnycDKK44quX/PNXdh+om7HiPYZOm+V7BIcUGgP6MmfiS7EFK0fPp2IPidOVMmWqChqe70fQN13oCOG2nKG5/PkA086kcblmUV2aye2YZCk7FOHll7umSFn3+vbusKkgIjqC4VArf6X3NwqOahEBxQ+LYQIDAQAB"
  }
 --- a/SelectRoute/privacy.html
@@ -64,7 +64,7 @@
  <p>حالت انتخابی فقط دامنه‌های ثبت‌شده را عبور می‌دهد. سایر مقصدها مستقیم‌اند. حالت کل مرورگر تنها درخواست‌هایی را شامل می‌شود که Chrome از پروکسی عبور می‌دهد. هنگام اتصال، پیش‌بینی شبکه و UDP مستقیم WebRTC در سطح پروفایل محدود می‌شوند. اتصال نام سرور، دریافت ساب، پینگ، درخواست‌های DNS صفحات، اتصالات باز، WebRTC، استثناهای Chrome یا سایر برنامه‌ها ممکن است خارج از مسیر باشند. حذف کامل نشت تضمین نمی‌شود. پورت موقت محلی بدون احراز هویت برای برنامه‌های همان رایانه قابل دسترس است.</p>
 -<p>هنگام راه‌اندازی دوبارهٔ Chrome ممکن است اتصال قبلی بازیابی شود. برای پایان، «قطع» را بزنید تا تنظیمات افزونه آزاد شوند. برای حذف یک اشتراک از دکمهٔ حذف استفاده کنید. دسترسی دامنه را می‌توان از تنظیمات افزونه پس گرفت. برای حذف همهٔ داده‌های محلی افزونه آن را حذف کنید. رابط ویندوز را جداگانه با Remove.cmd پاک کنید. برای تماس با ناشر از بخش پشتیبانی صفحهٔ افزونه استفاده کنید.</p>
 +<p>هنگام راه‌اندازی دوبارهٔ Chrome ممکن است اتصال قبلی بازیابی شود. برای پایان، «قطع» را بزنید تا تنظیمات افزونه آزاد شوند. برای حذف یک اشتراک از دکمهٔ حذف استفاده کنید. دسترسی دامنه را می‌توان از تنظیمات افزونه پس گرفت. برای حذف همهٔ داده‌های محلی افزونه آن را حذف کنید. برای حذف ثبت رابط، Remove-Portable.cmd را اجرا کنید. سپس می‌توانید پوشه را حذف کنید.</p>
- <p>زبان انتخابی در همین مرورگر ذخیره می‌شود.</p></article><article lang="en"><h1>D Plugin · Help & privacy</h1><p>v1.2.0</p>
+ <p>زبان انتخابی در همین مرورگر ذخیره می‌شود.</p></article><article lang="en"><h1>D Plugin · Help & privacy</h1><p>v1.3.0</p>
  <h2>Local profiles</h2>
 @@ -33,5 +33,5 @@
  <p>Chrome asks for request filtering and alarms. While armed, the Bridge checks example.com through the tunnel using two HTTPS HEAD requests about every 30 seconds and on reconnect. The site sees the exit IP. An unavailable test site can block a working tunnel. Alarms can be delayed during sleep. The extension restricts network prediction and direct WebRTC UDP and clears its overrides on manual disconnect. It does not control all DNS or UDP.</p>

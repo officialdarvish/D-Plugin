@@ -15,3 +15,5 @@ android/local.properties
 android/.idea/
 *.keystore
 *.jks
+com.selectroute.updater.json
+.updates/

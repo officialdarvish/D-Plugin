@@ -1,4 +1,4 @@
-# D Plugin 1.2.0 · Windows x64
+# D Plugin 1.3.0 · Windows x64
 
 ## راه‌اندازی فارسی
 

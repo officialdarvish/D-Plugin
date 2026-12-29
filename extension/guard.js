@@ -225,7 +225,15 @@ chrome.runtime.onInstalled.addListener(()=>inspectRoute('restore'))
 chrome.runtime.onStartup.addListener(()=>inspectRoute('restore'))
 chrome.runtime.onMessage.addListener((m,sender,reply)=>{
  if(sender.id!==chrome.runtime.id||sender.url?.split('?')[0]!==chrome.runtime.getURL('index.html'))return
- enqueue(()=>dispatch(m)).then(reply,()=>reply({error:'guard'}))
+ if(m?.action==='portableUpdate'){
+  if(!globalThis.portableUpdates)return
+  portableUpdates(m).then(reply,()=>reply({error:'host'}))
+  return true
+ }
+ enqueue(()=>dispatch(m)).then(r=>{
+  reply(r)
+  if(r?.ok&&['off','disable'].includes(m.action))globalThis.portableUpdates?.({op:'resume'})
+ },()=>reply({error:'guard'}))
  return true
 })
 // A native port cannot survive a worker restart. Revoke any old grant first.

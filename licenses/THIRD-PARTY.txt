@@ -13,3 +13,6 @@ See extension/Lora-OFL.txt (SelectRoute/Lora-OFL.txt in the Portable archive).
 Version 1.2.0
 DPluginCores.exe downloads selected clients from the original release locations listed in packaging/cores/downloads.json. Their own distribution and licensing terms apply. These upstream clients are not embedded in Portable. Tor Expert Bundle is separately distributed by the Tor Project.
 The independent Optional Clients archive includes source, dependency notices and applicable licenses. See adapters/README.md in the repository or README.md in that archive. The main extension's ownership notice does not override those terms.
+
+Version 1.3.0
+DPluginUpdateWorker.exe uses sigstore-go (Apache License 2.0), Sigstore public trust data from its TUF repository and other Go modules. See packaging/updater/go.mod and go.sum for module pins. The Portable package includes their notices in docs/UPDATER-LICENSES.txt.

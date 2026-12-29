@@ -8,6 +8,7 @@ import tempfile
 from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
+VERSION = json.loads((ROOT / "extension/manifest.json").read_text(encoding="utf-8"))["version"]
 PINS = {
     "dnstt": "fcb87c37a1b36ef7cde08918deafd13fd5ebe6ff",
     "noizdns": "f76c585093c7c31e9be6c10a1b425be033eb4938",
@@ -66,7 +67,7 @@ def main():
         shutil.copyfile(ROOT / "licenses/Go-BSD-3-Clause.txt", root / "GO-LICENSE.txt")
         shutil.copyfile(ROOT / "adapters/README.md", root / "README.md")
         shutil.copyfile(ROOT / "docs/CORES.md", root / "CORES.md")
-        with ZipFile(dist / "D-Plugin-1.2.0-Optional-Clients-Windows-x64.zip", "w", ZIP_DEFLATED) as z:
+        with ZipFile(dist / f"D-Plugin-{VERSION}-Optional-Clients-Windows-x64.zip", "w", ZIP_DEFLATED) as z:
             for path in sorted(root.rglob("*")):
                 if path.is_symlink():
                     raise ValueError("Unexpected symlink in source tree")

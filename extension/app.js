@@ -48,7 +48,7 @@ async function state(){
  const on=current.levelOfControl===own
  $('state').textContent=on?(health||tr('مسیر تنظیم شده • خروجی تست نشده','Route active • Exit untested')):s.applied?tr('هشدار • کنترل مسیر از دست رفته','Warning • Route control lost'):tr('قطع','Disconnected')
  $('active').textContent=on?clean(s.active)||tr('تنظیم قبلی','Previous configuration'):$('nodes').selectedOptions[0]?.textContent||tr('انتخاب سرور','Select server')
- for(const e of document.querySelectorAll('button,input,textarea,select'))e.disabled=busy||on&&!['off','probe','open'].includes(e.id)
+ for(const e of document.querySelectorAll('button,input,textarea,select'))if(!e.closest('[data-updater]'))e.disabled=busy||on&&!['off','probe','open'].includes(e.id)
  $('connect').hidden=on||!!s.applied
  $('pending').hidden=!on||($('mode').value===s.mode&&$('rules').value.trim()===s.rules)
  $('notice').hidden=!on
@@ -268,7 +268,7 @@ for(const [id,fn] of Object.entries(actions))$(id).onclick=async()=>{
  if(id==='connect'&&sub()&&!sub().nodes.length){page('manage');error(tr('ابتدا اشتراک را به‌روزرسانی کن','Refresh this subscription first'));return}
  if(id==='connect'&&!s.list.length){page('manage');showAdd();$('url').focus();error(tr('لینک اشتراک سنایی را وارد کن','Enter your Sanaei subscription link'));return}
  $('msg').classList.remove('error')
- if(['connect','off'].includes(id))document.body.dataset.signal='waiting';if(id==='connect')$('state').textContent=tr('در حال اتصال…','Connecting…');busy=true;document.querySelectorAll('button:not(dialog button),input:not(dialog input),textarea,select').forEach(b=>b.disabled=true);$('msg').textContent=tr('در حال اجرا…','Working…')
+ if(['connect','off'].includes(id))document.body.dataset.signal='waiting';if(id==='connect')$('state').textContent=tr('در حال اتصال…','Connecting…');busy=true;document.querySelectorAll('button:not(dialog button),input:not(dialog input),textarea,select').forEach(b=>{if(!b.closest('[data-updater]'))b.disabled=true});$('msg').textContent=tr('در حال اجرا…','Working…')
  try{await writes;const message=await fn()
  if(id==='add')$('addbox').open=false
  if(id==='add'||id==='apply')page('home')

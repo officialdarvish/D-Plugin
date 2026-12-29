@@ -1,0 +1,250 @@
+name: D Plugin signed Portable release
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/release.yml
+      - docs/releases/v*.md
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: Publish as a pre-release
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: d-plugin-release
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.5'
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test clients and extension
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./extension/manifest.json').version")"
+          [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          test -s "docs/releases/v$version.md"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          for script in extension/*.js packaging/portable/ui/*.js; do node --check "$script"; done
+          node --test tests/*.test.cjs
+          go test ./...
+          go vet ./...
+          for mod in packaging/updater adapters/brook adapters/minivpn; do
+            (cd "$mod" && go test ./... && go mod verify)
+          done
+      - name: Verify the previous release before reusing Xray and the rollback host
+        run: |
+          set -euo pipefail
+          curl --retry 3 --fail --location --silent --show-error https://github.com/officialdarvish/D-Plugin/releases/download/v1.2.0/D-Plugin-1.2.0-Portable-Windows-x64.zip -o "$RUNNER_TEMP/base.zip"
+          echo "4afcdd4c3f8fe3313ee97431cdde22f6fab743b29ff141ab8b9dbb60830bf0b6  $RUNNER_TEMP/base.zip" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/engine"
+          unzip -j "$RUNNER_TEMP/base.zip" '*/engine/xray.exe' '*/engine/SelectRouteHost.exe' -d "$RUNNER_TEMP/engine"
+      - name: Rebuild Windows host and installer, verify pins and package
+        run: |
+          set -euo pipefail
+          export GOOS=windows GOARCH=amd64 CGO_ENABLED=0
+          go build -trimpath -buildvcs=false -ldflags '-s -w -X main.itemID=nfobdlmgipabklijkgafggfcjlkpaffg' -o "$RUNNER_TEMP/engine/SelectRouteHost18.exe" ./bridge
+          go build -trimpath -buildvcs=false -ldflags '-s -w' -o "$RUNNER_TEMP/engine/DPluginCores.exe" ./packaging/cores
+          go build -trimpath -buildvcs=false -ldflags '-s -w' -o "$RUNNER_TEMP/engine/DPluginUpdater.exe" ./packaging/bootstrap
+          (cd packaging/updater && go build -trimpath -buildvcs=false -ldflags '-s -w' -o "$RUNNER_TEMP/engine/DPluginUpdateWorker.exe" .)
+          python3 packaging/build.py portable --engine-dir "$RUNNER_TEMP/engine"
+          python3 packaging/build.py store
+          mv dist/D-Plugin-$VERSION-Store.zip dist/D-Plugin-$VERSION-Extension.zip
+      - name: Package independent optional clients with corresponding sources
+        run: |
+          set -euo pipefail
+          python3 packaging/extras.py
+          git archive --prefix=D-Plugin-$VERSION/ --output=dist/D-Plugin-$VERSION-Source.zip HEAD
+          cd dist
+          for zip in *.zip; do unzip -tq "$zip"; done
+          sha256sum *.zip > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: d-plugin-windows
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.5'
+          cache: false
+      - name: Check Windows startup, sing-box SOCKS5 handshake and CSTP configuration
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:DPLUGIN_TEST_ENGINE_DIR = Join-Path $env:RUNNER_TEMP 'engine'
+          New-Item -ItemType Directory -Force $env:DPLUGIN_TEST_ENGINE_DIR | Out-Null
+          $installer = Join-Path $env:RUNNER_TEMP 'DPluginCores.exe'
+          go build -trimpath -buildvcs=false -o $installer ./packaging/cores
+          if ($LASTEXITCODE) { exit 1 }
+          & $installer sing-box
+          if ($LASTEXITCODE) { exit 1 }
+          go test -v ./bridge
+          if ($LASTEXITCODE) { exit 1 }
+          Set-Location packaging/updater
+          go test -v ./...
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Compile the standalone Android module
+        run: gradle --no-daemon -p android :ikev2:assembleRelease
+
+  portable-test:
+    needs: package
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.5'
+          cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: d-plugin-windows
+          path: dist
+      - name: Register both hosts, verify their origin and perform a Windows upgrade and rollback
+        shell: pwsh
+        run: |
+          $env:DPLUGIN_PACKAGE = (Get-Item dist/*-Portable-Windows-x64.zip).FullName
+          python tests/windows_update.py $env:DPLUGIN_PACKAGE
+          if ($LASTEXITCODE) { exit 1 }
+          Set-Location packaging/updater
+          go test -v -count=1 -run '^TestPackagedUpgrade$' .
+
+  sign:
+    needs: [package, windows, android, portable-test]
+    if: github.repository == 'officialdarvish/D-Plugin' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: d-plugin-windows
+          path: dist
+      - name: Identify the tested Portable package
+        id: package
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum --check SHA256SUMS.txt
+          files=(*-Portable-Windows-x64.zip)
+          test "${#files[@]}" = 1
+          echo "name=${files[0]}" >> "$GITHUB_OUTPUT"
+          echo "digest=sha256:$(sha256sum "${files[0]}" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
+        id: proof
+        with:
+          subject-name: ${{ steps.package.outputs.name }}
+          subject-digest: ${{ steps.package.outputs.digest }}
+          create-storage-record: false
+      - run: cp "${{ steps.proof.outputs.bundle-path }}" portable.sigstore.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: d-plugin-proof
+          path: portable.sigstore.json
+          if-no-files-found: error
+          retention-days: 7
+
+  verify:
+    needs: sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.5'
+          cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: d-plugin-*
+          merge-multiple: true
+          path: dist
+      - name: Verify the actual Sigstore bundle with the shipped updater before publication
+        run: |
+          export DPLUGIN_PACKAGE=$(realpath dist/*-Portable-Windows-x64.zip)
+          export DPLUGIN_PROOF="$PWD/dist/portable.sigstore.json"
+          test -s "$DPLUGIN_PROOF" && test -s "$DPLUGIN_PACKAGE" || exit 1
+          cd packaging/updater
+          go test -v -count=1 -run '^TestPackagedUpgrade$' .
+
+  release:
+    needs: verify
+    if: github.repository == 'officialdarvish/D-Plugin' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: d-plugin-*
+          merge-multiple: true
+          path: dist
+      - name: Publish this commit once, without replacing existing tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW: ${{ inputs.preview }}
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum --check SHA256SUMS.txt && sha256sum portable.sigstore.json >> SHA256SUMS.txt)
+          version="$(jq -er .version extension/manifest.json)"
+          tag="v$version"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Already published. Leaving the release unchanged."
+            exit 0
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            echo "Refusing to reuse an existing tag."
+            exit 1
+          fi
+          flags=()
+          if [[ "$PREVIEW" == true ]] || grep -qFx "<!-- preview -->" "docs/releases/$tag.md"; then flags+=(--prerelease); fi
+          gh release create "$tag" dist/*.zip dist/SHA256SUMS.txt dist/portable.sigstore.json --target "$GITHUB_SHA" --title "D Plugin $version" --notes-file "docs/releases/$tag.md" "${flags[@]}"

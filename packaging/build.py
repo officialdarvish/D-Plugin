@@ -75,19 +75,43 @@ def build_portable(stage, engine_dir, version):
     actual_id = digest.translate(str.maketrans("0123456789abcdef", "abcdefghijklmnop"))
     if actual_id != EXTENSION_ID or manifest["version"] != version:
         raise ValueError("Portable extension ID or version changed")
+    # Updater code and permissions are only packaged for the unpacked edition.
+    extension = stage / "SelectRoute"
+    manifest["permissions"].append("storage")
+    manifest["optional_permissions"] = ["notifications"]
+    (extension / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    for name in ("update-panel.js", "updates.css", "updates.js"):
+        shutil.copyfile(PORTABLE / "ui" / name, extension / name)
+    with (extension / "subscriptions.js").open("a", encoding="utf-8") as script:
+        script.write("\nimportScripts('updates.js')\n")
+    index = extension / "index.html"
+    html = index.read_text(encoding="utf-8")
+    html = html.replace("</head>", '<link rel="stylesheet" href="updates.css"></head>')
+    html = html.replace("</body>", '<script src="update-panel.js"></script></body>')
+    index.write_text(html, encoding="utf-8")
+    privacy = extension / "privacy.html"
+    html = privacy.read_text(encoding="utf-8")
+    for lang in ("fa", "en"):
+        start = html.index(f'<article lang="{lang}">')
+        pos = html.index("</h1>", start) + len("</h1>")
+        text = (PORTABLE / f"privacy-{lang}.txt").read_text(encoding="utf-8").strip()
+        html = html[:pos] + "<p>" + text + "</p>" + html[pos:]
+    privacy.write_text(html, encoding="utf-8")
     for name in ("Setup-Portable.cmd", "Remove-Portable.cmd", "Restore-Bridge-1.6.cmd"):
         shutil.copyfile(PORTABLE / name, stage / name)
     copy_docs(stage, version)
+    from notices import collect
+    collect(stage / "docs" / "UPDATER-LICENSES.txt")
     (stage / "engine").mkdir()
     shutil.copyfile(ROOT / "licenses/Xray-MPL-2.0.txt", stage / "engine/LICENSE")
     binary_hashes = json.loads((PORTABLE / "engine-sha256.json").read_text(encoding="utf-8"))
-    if set(binary_hashes) != {"xray.exe", "SelectRouteHost.exe", "SelectRouteHost18.exe", "DPluginCores.exe"}:
+    if set(binary_hashes) != {"xray.exe", "SelectRouteHost.exe", "SelectRouteHost18.exe", "DPluginCores.exe", "DPluginUpdater.exe", "DPluginUpdateWorker.exe"}:
         raise ValueError("Portable binary inventory is incomplete")
     for name, expected in binary_hashes.items():
         src = engine_dir / name
         if not src.is_file() or sha256(src) != expected:
             raise ValueError(f"Missing file or checksum mismatch: {name}")
-        target = stage / name if name == "DPluginCores.exe" else stage / "engine" / name
+        target = stage / name if name in ("DPluginCores.exe", "DPluginUpdater.exe") else stage / "engine" / name
         shutil.copyfile(src, target)
         if sha256(target) != expected:
             raise ValueError(f"Checksum changed during packaging: {name}")
@@ -98,7 +122,7 @@ def build_portable(stage, engine_dir, version):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("variant", choices=("store", "portable"))
-    parser.add_argument("--engine-dir", type=Path, help="directory with the four verified Portable executables")
+    parser.add_argument("--engine-dir", type=Path, help="directory with the six verified Portable executables")
     parser.add_argument("--output", type=Path, default=ROOT / "dist", help="destination directory for the ZIP")
     args = parser.parse_args()
     if args.variant == "portable" and args.engine_dir is None:
