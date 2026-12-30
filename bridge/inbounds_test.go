@@ -13,13 +13,13 @@ func TestSanaeiInboundFormats(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	rows := strings.Split(strings.TrimSpace(string(raw)), "\n")
+	// Git for Windows may check text fixtures out with CRLF. Model parseSub’s\n\t// line trimming explicitly; do not pass a trailing CR into VMess Base64.\n\trows := strings.Split(strings.TrimSpace(string(raw)), "\n")
 	if len(rows) != 17 {
 		t.Fatal("expected 17 fixtures")
 	}
 	core := os.Getenv("DPLUGIN_TEST_XRAY")
 	for i, line := range rows {
-		out, _ := parse(line)
+		out, _ := parse(strings.TrimSpace(line))
 		if i == 13 {
 			if out != nil {
 				t.Fatal("malformed SNI accepted")
