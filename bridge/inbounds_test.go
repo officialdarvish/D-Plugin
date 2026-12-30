@@ -13,7 +13,9 @@ func TestSanaeiInboundFormats(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	// Git for Windows may check text fixtures out with CRLF. Model parseSub’s\n\t// line trimming explicitly; do not pass a trailing CR into VMess Base64.\n\trows := strings.Split(strings.TrimSpace(string(raw)), "\n")
+	// Git for Windows may check text fixtures out with CRLF. Model parseSub's
+	// line trimming explicitly; do not pass a trailing CR into VMess Base64.
+	rows := strings.Split(strings.TrimSpace(string(raw)), "\n")
 	if len(rows) != 17 {
 		t.Fatal("expected 17 fixtures")
 	}
