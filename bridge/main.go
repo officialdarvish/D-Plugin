@@ -85,6 +85,8 @@ func parse(line string) (M, string) {
 	switch proto {
 	case "http", "https", "socks", "socks5", "socks5h":
 		return parseForward(u, q)
+	case "wireguard":
+		return parseWireGuard(u, q)
 	}
 	for k, vals := range q {
 		if len(vals) != 1 || badText(vals[0]) {
@@ -169,6 +171,12 @@ func parse(line string) (M, string) {
 		sec = "tls"
 	}
 	sni := first(get("sni"), get("host"), addr)
+	if !validServerName(sni) {
+		return nil, ""
+	}
+	if proto == "vless" && sec == "" {
+		sec = "none"
+	}
 	if flow := get("flow"); flow != "" && (proto != "vless" || netw != "tcp" || (flow != "xtls-rprx-vision" && flow != "xtls-rprx-vision-udp443")) {
 		return nil, ""
 	}
@@ -177,6 +185,15 @@ func parse(line string) (M, string) {
 	}
 	st := M{"network": netw, "security": sec}
 	switch sec {
+	case "none":
+		if proto != "vless" || netw != "tcp" || get("flow") != "" {
+			return nil, ""
+		}
+		for _, k := range []string{"sni", "fp", "alpn", "pbk", "sid", "spx"} {
+			if q.Has(k) {
+				return nil, ""
+			}
+		}
 	case "reality":
 		if get("pbk") == "" || get("sni") == "" || (netw != "tcp" && netw != "grpc" && netw != "xhttp") {
 			return nil, ""
@@ -372,7 +389,7 @@ func main() {
 			stop()
 			res = M{"ok": true}
 		case "status":
-			res = M{"running": running(), "port": port, "mode": probeMode, "vlessEncryption": true, "bridgeVersion": "1.8.0", "localProfiles": true}
+			res = M{"running": running(), "port": port, "mode": probeMode, "vlessEncryption": true, "bridgeVersion": "1.8.1", "localProfiles": true, "inboundFormats": true}
 		default:
 			return
 		}

@@ -42,6 +42,8 @@ def copy_docs(target, version):
     ref = f"v{version}"
     source_links = {
         "(docs/install/portable-fa.txt)": "(README-FA.txt)",
+        "(LICENSE)": "(docs/LICENSE)",
+        "(LICENSE.fa.md)": "(docs/LICENSE.fa.md)",
         "(licenses/THIRD-PARTY.txt)": "(THIRD-PARTY.txt)",
         "(docs/BUILD.md)": f"({TAG_ROOT}/blob/{ref}/docs/BUILD.md)",
         "(extension/)": f"({TAG_ROOT}/tree/{ref}/extension)",
@@ -56,6 +58,8 @@ def copy_docs(target, version):
             contents = contents.replace(old, new)
         (target / name).write_text(contents, encoding="utf-8")
     (target / "docs" / "images").mkdir(parents=True)
+    for name in ("LICENSE", "LICENSE.fa.md"):
+        shutil.copyfile(ROOT / name, target / "docs" / name)
     shutil.copyfile(ROOT / "docs/CORES.md", target / "docs/CORES.md")
     shutil.copyfile(ROOT / "docs/images/d-plugin-onyx.webp", target / "docs/images/d-plugin-onyx.webp")
     shutil.copyfile(ROOT / "docs/install/portable-fa.txt", target / "README-FA.txt")

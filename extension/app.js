@@ -101,6 +101,7 @@ Object.assign(issues,{
  profile:tr('پروفایل محلی پیدا نشد یا معتبر نیست. راهنمای قالب فایل را ببینید.','Local profile missing or invalid. Check the file format guide.'),
  adapter:tr('اتصال ویندوز یا نشانی تنظیم‌شده فعال نیست.','Windows adapter or configured address is offline.'),
  research:tr('تأیید استفادهٔ پژوهشی لازم است.','Research use must be confirmed.'),
+ upgradeInbound:tr('رابط جدید D Plugin برای WireGuard و VLESS بدون TLS لازم است.','Update D Plugin Bridge for WireGuard and plain VLESS support.'),
  upgradeCore:tr('رابط ۱.۸ لازم است. نسخهٔ جدید را نصب و کروم را دوباره باز کنید.','Install Bridge 1.8 and restart Chrome.'),
  missingCore:tr('فایل اجرایی هسته یا وابستگی آن نصب نشده است.','Install the core executable and its dependencies.')
 })
@@ -143,6 +144,7 @@ async function measureList(){
  requireOK(ready.mode===method,upgrade)
  requireOK(!ready.running&&!s.applied,issues.busy)
  requireOK(ready.vlessEncryption||!x.nodes.some(n=>needsNewHost(n.line)),need17)
+ requireOK(ready.inboundFormats||!x.nodes.some(n=>needsInboundHost(n.line)),issues.upgradeInbound)
  if(!confirm(tr('برای انتخاب سریع‌ترین سرور، هر سرور جداگانه با هستهٔ انتخابی و دو درخواست HEAD به example.com بررسی می‌شود. سرورهای اشتراک می‌توانند IP شما و سایت آزمون IP خروجی را ببینند. ادامه می‌دهید؟','Test each server in turn using the selected core and two HEAD requests to example.com? Servers see your IP and the test site sees the exit IP. The fastest successful server will be selected.')))return
  if(!allowTransport(x.nodes))return
  stopBatch=false
@@ -154,7 +156,7 @@ async function measureList(){
    if(stopBatch)break
    $('progress').textContent=tr('سنجش سرور ','Testing ')+(times.length+1)+' / '+x.nodes.length
    const r=await chrome.runtime.sendMessage({action:'ping',revision:s.revision,index:times.length})
-   if(!r||['host','timeout','busy','engine','upgradeCore','missingCore','research'].includes(r.error))throw new DisplayError(issues[r?.error]||issues.host)
+   if(!r||['host','timeout','busy','engine','upgradeCore','upgradeInbound','missingCore','research'].includes(r.error))throw new DisplayError(issues[r?.error]||issues.host)
    if(!r.error&&r.mode!==method)throw new DisplayError(upgrade)
    times.push(validSample(r)?r.ms:-1)
   }
@@ -248,6 +250,8 @@ const actions={
  const r=await call('status')
  requireOK(r.mode===method,upgrade)
  requireOK(r.vlessEncryption||!s.list.some(x=>x.nodes.some(n=>needsNewHost(n.line))),need17)
+ requireOK(r.inboundFormats||!s.list.some(x=>x.nodes.some(n=>needsInboundHost(n.line))),issues.upgradeInbound)
+ if(r.inboundFormats)return tr('رابط ۱.۸.۱ آماده است','Bridge 1.8.1 ready')
  if(r.localProfiles)return tr('رابط ۱.۸ آماده است','Bridge 1.8 ready')
  if(r.vlessEncryption)return tr('رابط ۱.۷ آماده است','Bridge 1.7 ready')
  return r.running?tr('هسته در حال اجراست','Engine running'):tr('رابط ویندوز آماده است. هسته هنگام اتصال اجرا می‌شود.','Windows Bridge ready. Engine starts on connection.')

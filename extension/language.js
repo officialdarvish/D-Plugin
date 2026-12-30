@@ -5,6 +5,8 @@ document.documentElement.dir=tr('rtl','ltr')
 class DisplayError extends Error{}
 const clean=value=>!value?'':/[:][/]|@|[?&#=]|[a-z0-9_-]{24,}/i.test(value)?tr('نام پنهان','Hidden name'):value
 const known={
+ 'ساختار کلید، نشانی، DNS یا MTU وایرگارد نامعتبر است':'Invalid WireGuard key, address, DNS or MTU',
+ 'نام سرور TLS/SNI نامعتبر است':'Invalid TLS server name (SNI)',
  'ساختار لینک یا پورت سرور نامعتبر است':'Invalid server link or port',
  'ترکیب پروتکل، انتقال یا امنیت پشتیبانی نمی‌شود':'Unsupported protocol, transport or security combination',
  'روش رمزگذاری، کلید یا افزونهٔ Shadowsocks پشتیبانی نمی‌شود':'Unsupported Shadowsocks cipher, key or plugin',

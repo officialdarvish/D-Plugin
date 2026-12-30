@@ -72,3 +72,7 @@ D Plugin's original code, name, logo, and visual identity belong to **officialda
 ## License
 
 The original proprietary D Plugin material is source-available under the [authoritative English license](LICENSE) ([Persian translation](LICENSE.fa.md)). Official releases are free to download, install and use for personal or internal commercial purposes; resale, redistribution, rebranding and derivative products remain prohibited without written permission, except where applicable law or other license rights permit. Public viewing and GitHub forking do not grant additional rights. Existing grants are preserved. The independent GPL-licensed Brook and minivpn adapters and all third-party components keep their own licenses; see [Optional Clients](adapters/README.md) and [third-party notices](licenses/THIRD-PARTY.txt). No technical activation mechanism is introduced by this license.
+
+## Sanaei inbound compatibility · 1.3.1 candidate
+
+WireGuard share links and plain VLESS TCP are supported with the updated bridge and Xray 26.11.9. Plain VLESS has no outer TLS and may expose traffic/credentials; the UI warns before use. WireGuard remains limited to eligible Chrome traffic, not system-wide UDP or game traffic. TLS server names must be valid; correct invalid SNI at the provider before retrying. Config validation is not proof of a server connection.

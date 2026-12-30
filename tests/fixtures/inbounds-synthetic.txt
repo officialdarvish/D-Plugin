@@ -1,0 +1,17 @@
+vless://30303030-1010-4190-8181-111111111111@example.invalid:1004?encryption=none&security=tls&sni=example.invalid&fp=chrome&alpn=h2%2Chttp%2F1.1&type=tcp&headerType=none#Fixture
+vless://30303030-1010-4190-8181-111111111111@example.invalid:2053?encryption=none&security=tls&fp=chrome&alpn=http%2F1.1&type=ws&path=%2F#Fixture
+vless://30303030-1010-4190-8181-111111111111@example.invalid:38450?encryption=mlkem768x25519plus.native.0rtt.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&security=reality&sni=example.invalid&fp=chrome&pbk=AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA&sid=0123456789abcdef&spx=%2Ffixture&type=tcp&headerType=none#Fixture
+vmess://eyJ2IjogIjIiLCAicHMiOiAiRml4dHVyZSIsICJhZGQiOiAiZXhhbXBsZS5pbnZhbGlkIiwgInBvcnQiOiAiMzg0NTIiLCAiaWQiOiAiMzAzMDMwMzAtMTAxMC00MTkwLTgxODEtMTExMTExMTExMTExIiwgImFpZCI6ICIwIiwgInNjeSI6ICJhdXRvIiwgIm5ldCI6ICJ3cyIsICJ0eXBlIjogIm5vbmUiLCAiaG9zdCI6ICIiLCAicGF0aCI6ICIvMzg0NTIvdmlkZW8iLCAidGxzIjogInRscyIsICJzbmkiOiAiZXhhbXBsZS5pbnZhbGlkIiwgImFscG4iOiAiaHR0cC8xLjEiLCAiZnAiOiAiY2hyb21lIiwgImluc2VjdXJlIjogIjAiLCAidmNuIjogIiIsICJwY3MiOiAiIn0=
+vless://30303030-1010-4190-8181-111111111111@example.invalid:2095?encryption=mlkem768x25519plus.native.0rtt.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&security=tls&fp=chrome&alpn=http%2F1.1%2Ch2%2Ch3&type=ws&path=%2F#Fixture
+vless://30303030-1010-4190-8181-111111111111@example.invalid:8080?encryption=mlkem768x25519plus.native.0rtt.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&security=tls&fp=chrome&alpn=http%2F1.1%2Ch3%2Ch2&type=ws&path=%2F#Fixture
+vless://30303030-1010-4190-8181-111111111111@example.invalid:443?encryption=mlkem768x25519plus.native.0rtt.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&security=tls&fp=chrome&alpn=http%2F1.1%2Ch2%2Ch3&type=ws&path=%2F#Fixture
+vless://30303030-1010-4190-8181-111111111111@example.invalid:38451?encryption=none&security=none&type=tcp&headerType=none#Fixture
+vless://30303030-1010-4190-8181-111111111111@example.invalid:1000?encryption=none&security=none&type=tcp&headerType=none#Fixture
+vless://30303030-1010-4190-8181-111111111111@example.invalid:1001?encryption=none&security=none&type=tcp&headerType=none#Fixture
+vless://30303030-1010-4190-8181-111111111111@example.invalid:1002?encryption=none&security=tls&sni=example.invalid&fp=chrome&alpn=h2%2Chttp%2F1.1&type=tcp&headerType=none#Fixture
+vless://30303030-1010-4190-8181-111111111111@example.invalid:1003?encryption=none&security=tls&sni=example.invalid&fp=chrome&alpn=h2%2Chttp%2F1.1&type=tcp&headerType=none#Fixture
+vless://30303030-1010-4190-8181-111111111111@example.invalid:1005?encryption=none&security=tls&sni=example.invalid&fp=chrome&alpn=h2%2Chttp%2F1.1&type=tcp&headerType=none#Fixture
+vless://30303030-1010-4190-8181-111111111111@example.invalid:1006?encryption=none&security=tls&sni=example.invalid%2B&fp=chrome&alpn=h2%2Chttp%2F1.1&type=tcp&headerType=none#Fixture
+vless://30303030-1010-4190-8181-111111111111@example.invalid:1008?encryption=none&security=tls&sni=example.invalid&fp=chrome&alpn=h2%2Chttp%2F1.1&type=tcp&headerType=none#Fixture
+wireguard://AgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICE%3D@example.invalid:11010?publickey=AwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISI%3D&address=10.66.0.2%2F32&mtu=1280&dns=1.1.1.1%2C+1.0.0.1#Fixture
+wireguard://AgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fICE%3D@example.invalid:11009?publickey=AwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISI%3D&address=10.66.0.2%2F32&mtu=1280&dns=1.1.1.1%2C+1.0.0.1#Fixture
