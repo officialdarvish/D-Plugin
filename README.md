@@ -1,5 +1,7 @@
 # D Plugin
 
+[![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red)](LICENSE)
+
 [🇮🇷 فارسی](README_FA.md) · [📦 Downloads](https://github.com/officialdarvish/D-Plugin/releases) · [💬 Suggestions & fixes](https://github.com/officialdarvish/D-Plugin/issues)
 
 **A Chrome proxy extension for Windows x64, built and maintained by [officialdarvish](https://github.com/officialdarvish).** Route selected websites or the entire browser through your subscription. It does not route other Windows apps.
@@ -66,3 +68,7 @@ Please don't create or publish a public fork of D Plugin. Open an [issue](https:
 ## © Ownership and rebranding
 
 D Plugin's original code, name, logo, and visual identity belong to **officialdarvish**. No permission is granted to rebrand, white-label, remove attribution, or present the project as someone else's without the owner's prior written permission. This applies equally to manual and AI-assisted changes, including output from AI coding tools. This is a permission notice, not a technical restriction on AI systems. Third-party components retain their own licenses. [Full notice](NOTICE.md) · [Third-party licenses](licenses/THIRD-PARTY.txt)
+
+## License
+
+The original proprietary D Plugin material is source-available under the [authoritative English license](LICENSE) ([Persian translation](LICENSE.fa.md)). Official releases are free to download, install and use for personal or internal commercial purposes; resale, redistribution, rebranding and derivative products remain prohibited without written permission, except where applicable law or other license rights permit. Public viewing and GitHub forking do not grant additional rights. Existing grants are preserved. The independent GPL-licensed Brook and minivpn adapters and all third-party components keep their own licenses; see [Optional Clients](adapters/README.md) and [third-party notices](licenses/THIRD-PARTY.txt). No technical activation mechanism is introduced by this license.

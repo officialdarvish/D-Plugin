@@ -1,0 +1,165 @@
+D Plugin — CUSTOM PROPRIETARY SOFTWARE LICENSE
+Version 1.0
+
+Copyright (c) 2026 officialdarvish.
+All rights reserved in the original D Plugin material.
+
+1. Scope and ownership
+
+"Licensor" means the lawful copyright holder(s) of the original D Plugin material,
+identified in the project as officialdarvish. "Software"
+means the original D Plugin source code, object code, documentation, designs,
+visual assets and related materials in which the Licensor holds the relevant
+rights. This License does not transfer ownership or apply to third-party
+material to the extent governed by other terms (see Section 8). Rights in
+trademarks, names and logos are reserved to their respective owners.
+
+2. Limited permission
+
+Public availability of the repository is not an open-source license. Except
+for rights expressly granted under this License, an applicable separate
+authorization, or mandatory law, no right to install, run, copy, modify,
+distribute, sublicense or commercially exploit the Software is granted.
+
+The Licensor grants users, without a license fee, a limited, non-exclusive,
+non-transferable and non-sublicensable permission to download official D Plugin
+releases directly from the official project, install, configure and operate
+them for personal or internal commercial use, and make copies reasonably
+necessary for authorized installation, operation and private backup. No
+separate activation code is required for this grant. No ownership passes to
+the user. This permission does not include distributing, reselling, hosting
+copies for third-party distribution, rebranding or creating derivative
+products. Additional rights require a separate written authorization.
+No new technical activation requirement is introduced by this document.
+Previously valid permissions remain unaffected.
+
+3. Restricted use and distribution
+
+Unless the Licensor has expressly authorized the specific activity in writing,
+the licensee may not:
+(a) sell, resell, rent, sublicense, transfer, publish, distribute or otherwise
+    supply the Software or copies of it to others, commercially or otherwise;
+(b) redistribute original or modified versions, publish repackaged builds,
+    or operate an unauthorized software distribution, hosting or licensing
+    service using the Software;
+(c) reproduce or adapt the Software or incorporate its protected material
+    into a separate product or derivative work for development, publication
+    or distribution outside the permissions expressly granted;
+(d) falsely represent authorship, ownership, affiliation or endorsement.
+
+Authorized personal or commercial operation is distinct from redistribution
+or resale of D Plugin itself. Previously valid permissions to use an official
+release remain unaffected. The maintainer may accept small proposed patches
+through the official issue tracker under separately applicable contribution
+terms; public availability does not otherwise authorize derivative products.
+
+4. Branding and attribution
+
+The D Plugin name, logo, original visual identity and origin attribution must be
+preserved. Removing, obscuring, falsifying or replacing copyright notices,
+license notices, branding or attribution, including white-labeling, requires
+the Licensor's specific prior written permission where the Licensor owns the
+relevant rights. Authorized editing of messages, labels and operational
+settings within the existing branding does not grant rebranding rights.
+Third-party notices must also be retained as their licenses require.
+
+5. License protection
+
+Where such proprietary controls exist, the licensee must not remove, disable,
+tamper with, evade or bypass the Software's licensing, activation, validation
+or feature-entitlement controls,
+fabricate license credentials, or distribute methods or modified copies
+intended to defeat those controls, except to the extent that a mandatory
+legal right permits such conduct. This provision does not restrict lawful
+exercise of rights under applicable third-party licenses.
+
+6. Separate commercial authorizations
+
+The Licensor may grant additional permissions, including commercial,
+redistribution, modification or branding rights, by a separate written
+agreement. Such an agreement controls only within its express scope and
+does not imply a general permission for others. A licensee must comply with
+applicable law and the terms of services and third-party products it uses.
+
+7. Term and termination
+
+The free permission under Section 2 has no fixed expiration date, subject to
+termination for breach under this Section. A separate time-limited grant
+expires on expiration of that grant unless renewed. Subject to mandatory law and any
+applicable written agreement, the Licensor may terminate the license by
+notice for a material breach; for a remediable breach, any applicable
+contractual or statutory notice and cure period must be respected. Deliberate
+unauthorized distribution or circumvention may justify immediate termination
+where legally permitted.
+
+Upon valid termination or expiry, the licensee must cease use of the
+proprietary Software and cease making or supplying unauthorized copies,
+and delete or return proprietary copies as required by the applicable grant,
+except copies retained under a legal obligation. This does not require the
+destruction of the licensee's own data or impair rights in third-party material.
+Ownership, attribution, accrued obligations, disclaimers, limitations and
+other provisions intended to survive remain effective as permitted by law.
+
+8. Third-party material and existing rights
+
+Third-party components, dependencies, fonts, icons, upstream code,
+trademarks and other assets are governed by their respective licenses and
+rights. Their notices, source-availability obligations, redistribution and
+modification permissions, and other applicable requirements are preserved.
+If a third-party license or mandatory law grants a right inconsistent with
+this document, that right prevails within its applicable scope. Nothing
+herein purports to relicense another party's material or impose additional
+restrictions on rights granted under its license.
+
+In particular, the independent adapters under adapters/brook/ (GPL-3.0-only)
+and adapters/minivpn/ (GPL-3.0-or-later) remain licensed under those terms,
+including the original adapter material expressly released under them. The
+optional DNSTT and NoizDNS clients, Xray-core, Lora, Go standard library,
+Sigstore and other dependencies remain governed by their applicable licenses.
+See adapters/README.md, NOTICE.md, licenses/THIRD-PARTY.txt and the applicable
+license files. Nothing in this License limits the GPL or AGPL rights or
+source-availability rights of recipients of those components.
+
+This License applies prospectively to the proprietary material distributed
+under it. It does not retroactively revoke rights already validly granted
+under an earlier license, a separate agreement, or applicable law. Public
+hosting on GitHub also remains subject to GitHub's applicable terms,
+including viewing and forking rights within the service. No broader right
+to exploit proprietary material is granted merely by that availability.
+
+9. Disclaimer of warranty
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW AND EXCEPT AS EXPRESSLY
+AGREED IN WRITING, THE SOFTWARE IS PROVIDED AS IS AND AS AVAILABLE, WITHOUT
+EXPRESS, IMPLIED OR STATUTORY WARRANTIES, INCLUDING WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT,
+AVAILABILITY, ACCURACY OR UNINTERRUPTED OPERATION. The licensee is responsible
+for lawful deployment, configuration, backups, security and its own services.
+Mandatory consumer rights and any non-excludable warranties remain unaffected.
+
+10. Limitation of liability
+
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE LICENSOR IS NOT LIABLE FOR
+INDIRECT, INCIDENTAL, SPECIAL OR CONSEQUENTIAL DAMAGES, LOSS OF PROFITS OR
+DATA, BUSINESS INTERRUPTION OR LOSSES ARISING FROM THIRD-PARTY SERVICES,
+PAYMENT PROVIDERS, PANELS, NETWORK OUTAGES OR MISCONFIGURATION. Where lawful,
+the Licensor's aggregate liability arising under this License is limited to
+the fees actually paid to the Licensor for the affected Software license
+during the twelve months preceding the event giving rise to the claim.
+Nothing excludes or limits liability for fraud, intentional misconduct,
+gross negligence, death or personal injury, or any liability or remedy that
+cannot lawfully be excluded or limited.
+
+11. General provisions and contact
+
+If a provision is unenforceable, the remaining provisions continue to the
+extent permitted by law. No failure to enforce a right is a waiver of it.
+Applicable mandatory law and competent courts are not displaced by this
+License. A separate written agreement may specify governing law and forum
+subject to mandatory law. The English text is the authoritative version;
+translations are provided for convenience, subject to mandatory law.
+
+For license requests or written authorizations, use the official project
+contacts listed in README.md or README_FA.md:
+https://github.com/officialdarvish/D-Plugin
+https://t.me/officialdarvishchannel
